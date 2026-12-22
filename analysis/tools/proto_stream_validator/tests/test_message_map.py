@@ -183,13 +183,20 @@ def test_phase1_filter_keeps_non_media_frames():
     (0x8014, "AVChannelMediaOptions"),
     (0x8015, "CriticalUiNotification"),
 ])
-@pytest.mark.parametrize(("channel", "service"), [(99, "media_sink"), (3, "")])
-def test_modern_av_dispatch(mid, name, channel, service):
-    frame = Frame(1, "Phone->HU", channel, mid, hex(mid), "", service)
+def test_modern_av_dispatch(mid, name):
+    frame = Frame(1, "Phone->HU", 99, mid, hex(mid), "", "media_sink")
     assert is_phase1_non_media(frame)
-    assert resolve_message_type(frame.direction, channel, mid, frame.message_name, service) == (
-        f"oaa.proto.messages.{name}"
-    )
+    assert resolve_message_type(
+        frame.direction, 99, mid, frame.message_name, "media_sink"
+    ) == f"oaa.proto.messages.{name}"
+
+
+@pytest.mark.parametrize("channel", [3, 4, 5, 6, 7])
+@pytest.mark.parametrize("mid", [0x8001, 0x8002, 0x8003])
+def test_channel_number_alone_does_not_select_a_service(channel, mid):
+    """The general capture negotiates channels 3, 5 and 7 as input, not AV."""
+    with pytest.raises(KeyError):
+        resolve_message_type("HU->Phone", channel, mid, message_name="", service_type="")
 
 
 @pytest.mark.parametrize("mid", [0x800B, 0x800C, 0x8010])

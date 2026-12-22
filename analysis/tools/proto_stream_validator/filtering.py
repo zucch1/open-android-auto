@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from analysis.tools.proto_stream_validator.message_map import (
     AV_PROTO_MESSAGE_IDS,
-    LEGACY_AV_CHANNEL_IDS,
     resolve_message_type,
 )
 from analysis.tools.proto_stream_validator.models import Frame
 
 
+# Only for legacy captures that omit the negotiated service type.
+_LEGACY_AV_CHANNEL_IDS = {3, 4, 5, 6, 7}
 _AV_SERVICE_TYPES = {"media_sink"}
 _AV_MEDIA_MESSAGE_IDS = {0x0000, 0x0001}
 _NON_PROTO_CONTROL_IDS = {0x0000, 0x0001, 0x0002, 0x0003}
@@ -18,7 +19,7 @@ def _is_av_channel(frame: Frame) -> bool:
     """Check if frame is on an AV channel (by service_type or legacy channel_id)."""
     if frame.service_type:
         return frame.service_type in _AV_SERVICE_TYPES
-    return frame.channel_id in LEGACY_AV_CHANNEL_IDS
+    return frame.channel_id in _LEGACY_AV_CHANNEL_IDS
 
 
 def is_phase1_non_media(frame: Frame) -> bool:

@@ -1,4 +1,8 @@
-"""Replay the committed captures with the same CLI used for baseline review."""
+"""Replay the committed captures with the same CLI used for baseline review.
+
+active-navigation and general are copies of one recording, so the five files
+cover four distinct sessions.
+"""
 from pathlib import Path
 
 import pytest
