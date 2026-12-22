@@ -3619,3 +3619,36 @@ Three optional integration checks need ignored APK-index databases.
   distribution copy. Both Go packages compiled and CMake built the full
   `aa_proto` static library with protoc 3.21.12.
 - Local Markdown link and code fence checks and `git diff --check` passed.
+
+## 2026-12-22 — Unmapped capture frames and review follow-ups
+
+### Changes and rationale
+
+- Removed the resolver fallback that treated channels 3-7 as AV when a frame
+  had no service type or known name. Channel numbers are negotiated per session,
+  and the general capture uses 3, 5 and 7 for input. Converting it without a
+  channel map made valid input frames decode as AV messages and stopped the
+  stream validator. Such frames are unmapped again.
+- The AV media filter keeps its legacy channel list, now private to
+  `filtering.py`.
+- Stated that the five capture files cover four distinct recordings. The raw
+  `active-navigation` and `general` recordings are byte-identical.
+- Corrected two payload names in `docs/channel-map.md` to `ByeByeResponse` and
+  `VehicleEnergyForecastMessage`.
+
+### Status and next steps
+
+Complete. No schema, capture or baseline changed.
+
+1. Record a separate active-navigation session if distinct coverage is wanted.
+2. Investigate ServiceDiscoveryResponse field 16, as noted in the previous entry.
+
+### Verification
+
+- `python -m pytest -q -ra -n3 analysis/tools` -> 1,857 passed, 3 expected skips
+- `make PYTHON=python proto-check annotation-check` -> 248 schemas, 0 changed
+- New resolver test against the previous code -> 15 failed as intended
+- General capture converted without `--channel-map`, then
+  `proto_stream_validator.run` -> exit 0 with 132 decoded and 3,665 unmapped
+  (previously exit 2)
+- `git diff --check` -> exit 0

@@ -4,9 +4,6 @@ from __future__ import annotations
 ServiceKey = tuple[str, int]
 
 
-# Only for legacy captures that omit the negotiated service type.
-LEGACY_AV_CHANNEL_IDS = frozenset({3, 4, 5, 6, 7})
-
 # Service-type mappings (preferred when service_type is available)
 _MESSAGE_TYPE_BY_SERVICE: dict[ServiceKey, str] = {
     # Control channel
@@ -164,7 +161,9 @@ def resolve_message_type(
     2. Control channel 0
     3. Universal messages (ChannelOpen on any channel)
     4. message_name fallback
-    5. Legacy AV channel assignment for captures without service metadata
+
+    Channel numbers are negotiated per session, so a number alone never selects
+    a service. Frames with neither a service type nor a known name are unmapped.
     """
     del direction  # Kept for future disambiguation.
 
@@ -183,11 +182,6 @@ def resolve_message_type(
 
     if message_name and message_name in _MESSAGE_TYPE_BY_NAME:
         return _MESSAGE_TYPE_BY_NAME[message_name]
-
-    if not service_type and channel_id in LEGACY_AV_CHANNEL_IDS:
-        mapped = _MESSAGE_TYPE_BY_SERVICE.get(("media_sink", message_id))
-        if mapped:
-            return mapped
 
     name_part = f", message_name={message_name}" if message_name else ""
     svc_part = f", service_type={service_type}" if service_type else ""

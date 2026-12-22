@@ -133,8 +133,9 @@ presence and requiredness supported by the evidence. In proto2, keep
 
 ## Capture-Based Proto Validation
 
-The full suite replays all five committed captures. Run only the capture
-checks from the repository root with the following command.
+The full suite replays all five committed capture files. They cover four distinct
+recordings because `active-navigation` and `general` are identical. Run only the
+capture checks from the repository root with the following command.
 
 ```bash
 .venv/bin/python -m pytest -q analysis/tools/proto_stream_validator/tests/test_captures.py

@@ -121,7 +121,8 @@ protoc -I . --go_out=generated/go --go_opt=module="$module" "${options[@]}" "${p
 The following verification tooling lives on `main` and is intentionally not
 part of the minimal `dist` branch. In a full repository checkout, create a local
 test environment with Python 3.11 or 3.12 and install `protoc` and Make.
-Verification includes all five committed non-media captures.
+Verification includes all five committed non-media capture files, which cover
+four distinct recordings.
 
 ```bash
 python3 -m venv .venv

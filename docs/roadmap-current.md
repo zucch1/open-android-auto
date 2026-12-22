@@ -27,7 +27,8 @@
 
 ## Now
 
-- Keep the five committed non-media captures in the default verification run.
+- Keep the five committed non-media capture files (four distinct recordings) in
+  the default verification run.
   Review decoded field changes before updating baselines. Validate new dispatch
   mappings against compiled schemas and keep unsupported AV payloads excluded.
 

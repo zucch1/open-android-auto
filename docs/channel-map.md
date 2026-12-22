@@ -54,7 +54,7 @@ Session-level messages. All use `MessageType::Control`. Handles service discover
 | `VoiceSessionRequest` | Phone -> HU | Initiate voice assistant (msg 17) |
 | `CallAvailabilityStatus` | HU -> Phone | Whether phone calls are available (msg 24) |
 | `ShutdownRequest` | Either | Initiate disconnect |
-| `ShutdownResponse` | Either | Acknowledge disconnect |
+| `ByeByeResponse` | Either | Acknowledge disconnect |
 
 ### Channel 1: Input (GAL type 1)
 
@@ -140,7 +140,7 @@ Only 1 GAL message. Most WiFi setup happens over BT RFCOMM, not on this channel.
 | `LegacyNavigationTurnEvent` | Phone -> HU | Simplified turn data (legacy HUs, PDK < 1.6) |
 | `NavigationNotification` | Phone -> HU | Rich turn-by-turn with steps, lanes, destinations |
 | `NavigationNextTurnDistanceEvent` | Phone -> HU | Distance to next maneuver |
-| `VehicleEnergyForecast` | Phone -> HU | EV energy/range forecast (PDK >= 5.1) |
+| `VehicleEnergyForecastMessage` | Phone -> HU | EV energy/range forecast (PDK >= 5.1) |
 
 ### Channel 11: Media Info (GAL type 11)
 

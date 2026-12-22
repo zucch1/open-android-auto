@@ -22,7 +22,9 @@ Input capture is JSONL (`analysis/captures/non_media/*.jsonl`), one frame per li
 - `payload_hex`
 
 Include `service_type` when available. This selects the negotiated service
-even when its channel number overlaps a legacy AV assignment. The validator
+even when its channel number overlaps a legacy AV assignment. Without it, a
+frame that also lacks a known message name is unmapped, because channel numbers
+are negotiated per session. The validator
 skips raw AV media, named AV acknowledgments and AV IDs without published
 payloads. A hex message name is usable when the numeric mapping is known.
 
