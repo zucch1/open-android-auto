@@ -19,17 +19,8 @@ from analysis.tools.seed_import.annotate import (
 REPO_ROOT = Path(__file__).resolve().parents[4]
 OAA_ROOT = REPO_ROOT / "oaa"
 
-_DOCUMENTATION_ONLY_SILVER_PROTOS = {
-    "oaa/audio/AudioFocusStateMessage.proto",
-    "oaa/audio/AudioStreamTypeMessage.proto",
-    "oaa/control/GalPingRequestMessage.proto",
-    "oaa/control/GalPingResponseMessage.proto",
-    "oaa/input/InputChannelData.proto",
-    "oaa/input/KeyEventData.proto",
-    "oaa/input/TouchConfigData.proto",
-    "oaa/input/TouchCoordinateData.proto",
-    "oaa/navigation/NavigationFocusIndicationMessage.proto",
-}
+# Emptied schemas belong at the retracted tier, so none is expected here.
+_DOCUMENTATION_ONLY_SILVER_PROTOS: set[str] = set()
 
 
 def _silver_sidecars() -> list[tuple[Path, Path]]:

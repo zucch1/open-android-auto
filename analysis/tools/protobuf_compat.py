@@ -49,8 +49,15 @@ def message_to_dict(msg: Any) -> dict[str, Any]:
     return _name_enums(msg.DESCRIPTOR, decoded)
 
 
+def is_map_field(field: Any) -> bool:
+    return field.message_type is not None and field.message_type.GetOptions().map_entry
+
+
 def _name_enums(descriptor: Any, decoded: dict[str, Any]) -> dict[str, Any]:
     def convert(field: Any, value: Any) -> Any:
+        if is_map_field(field):
+            item_field = field.message_type.fields_by_name["value"]
+            return {key: convert(item_field, item) for key, item in value.items()}
         if isinstance(value, list):
             return [convert(field, item) for item in value]
         if field.enum_type is not None:

@@ -1,7 +1,7 @@
 proto: oaa/input/KeyEventData.proto
 message: KeyEvent
-confidence: silver
-last_updated: '2026-04-08'
+confidence: retracted
+last_updated: '2026-12-24'
 evidence:
 - type: apk_static
   method: string_const
@@ -21,3 +21,10 @@ evidence:
   description: Structural match confirmed across versions 15.9, 16.1, 16.2, 16.4.
     Field numbers, types, and modifiers are consistent across all 6 pairwise comparisons.
   status: consistent
+retracted: true
+retraction:
+  date: '2026-12-24'
+  reason: >-
+    Corrected stale audit status to match the proto's existing retraction.
+    Same APK class as ButtonEvent.
+  replaced_by: oaa/input/ButtonEventData.proto

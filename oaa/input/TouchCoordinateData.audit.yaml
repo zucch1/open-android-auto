@@ -1,7 +1,7 @@
 proto: oaa/input/TouchCoordinateData.proto
 message: TouchCoordinate
-confidence: silver
-last_updated: '2026-04-08'
+confidence: retracted
+last_updated: '2026-12-24'
 evidence:
 - type: apk_static
   method: string_const
@@ -22,3 +22,11 @@ evidence:
   description: Unmappable in 16.4 (matcher found no candidate meeting structural fingerprint
     + field count match, or candidate was ambiguous).
   status: unmappable_16_4
+retracted: true
+retraction:
+  date: '2026-12-24'
+  reason: >-
+    Corrected stale audit status to match the proto's existing retraction.
+    The mapped classes are InputBindingRequest and RelativeInputEvent, not
+    touch coordinates.
+  replaced_by: oaa/input/TouchLocationData.proto

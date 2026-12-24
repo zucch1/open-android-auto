@@ -11,6 +11,7 @@ else:
     _PROTOBUF_IMPORT_ERROR = None
 
 from analysis.tools.protobuf_compat import (
+    is_map_field,
     message_class_for_descriptor,
     message_to_dict,
     unknown_field_set,
@@ -47,7 +48,13 @@ def find_unknown_fields(msg: Any, prefix: str = "") -> set[str]:
     for field, value in msg.ListFields():
         if field.message_type is None:
             continue
-        for child in [value] if hasattr(value, "ListFields") else value:
+        if is_map_field(field):
+            if field.message_type.fields_by_name["value"].message_type is None:
+                continue
+            children = value.values()
+        else:
+            children = [value] if hasattr(value, "ListFields") else value
+        for child in children:
             paths |= find_unknown_fields(child, f"{prefix}{field.name}.")
     return paths
 

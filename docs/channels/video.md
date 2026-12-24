@@ -61,7 +61,7 @@ The video channel is an **AV channel** (handler `ied.java` extends `icv.java` AV
 
 ### Video-Specific Messages (ch 3 -- raw wire IDs, no +1 offset)
 
-> Confidence: Per-message tiers below. Accepted directions come from the 17.3
+> The table gives a tier for each message. Accepted directions come from the 17.3
 > `jdc`/`itt`/`its`/`jca` endpoint trace; the 16.2 `ied` trace is a historical
 > schema baseline.
 

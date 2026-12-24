@@ -237,12 +237,11 @@ void on_voice_button_release() {
 - [VoiceSessionRequestMessage.proto](../../oaa/control/VoiceSessionRequestMessage.proto) **(relocated to oaa/control/)**
 - [PhoneStatusInputMessage.proto](../../oaa/phone/PhoneStatusInputMessage.proto)
 - [PhoneCallStateEnum.proto](../../oaa/phone/PhoneCallStateEnum.proto)
-- [PhoneStatusChannelData.proto](../../oaa/phone/PhoneStatusChannelData.proto) **(RETRACTED — empty, no fields)**
 
 ### Audit Sidecars
 - [PhoneStatusMessage.audit.yaml](../../oaa/phone/PhoneStatusMessage.audit.yaml)
-- [CallAvailabilityMessage.audit.yaml](../../oaa/phone/CallAvailabilityMessage.audit.yaml)
-- [VoiceSessionRequestMessage.audit.yaml](../../oaa/phone/VoiceSessionRequestMessage.audit.yaml)
+- [CallAvailabilityMessage.audit.yaml](../../oaa/control/CallAvailabilityMessage.audit.yaml)
+- [VoiceSessionRequestMessage.audit.yaml](../../oaa/control/VoiceSessionRequestMessage.audit.yaml)
 - [PhoneStatusInputMessage.audit.yaml](../../oaa/phone/PhoneStatusInputMessage.audit.yaml)
 - [PhoneCallStateEnum.audit.yaml](../../oaa/phone/PhoneCallStateEnum.audit.yaml)
 

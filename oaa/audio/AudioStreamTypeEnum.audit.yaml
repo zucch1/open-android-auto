@@ -1,7 +1,7 @@
 proto: oaa/audio/AudioStreamTypeEnum.proto
 message: AudioStreamTypeEnum
-confidence: bronze
-last_updated: '2026-07-25'
+confidence: retracted
+last_updated: '2026-12-24'
 evidence:
 - type: apk_static
   method: bfs_trace
@@ -16,3 +16,10 @@ evidence:
   description: Unmappable in 16.4 (matcher found no candidate meeting structural fingerprint
     + field count match, or candidate was ambiguous).
   status: unmappable_16_4
+retracted: true
+retraction:
+  date: '2026-12-24'
+  reason: >-
+    Corrected stale audit status to match the proto's existing retraction.
+    Actually the RadioTuneDirection enum (UP, DOWN) on the radio channel.
+  replaced_by: oaa/radio/RadioMessages.proto

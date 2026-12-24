@@ -3673,24 +3673,26 @@ Complete. No schema, capture or baseline changed.
   March are no longer described as verified.
 - Enum values missing from a schema no longer stop decoding on protobuf 4.21,
   and closed-enum values read the same on every supported runtime. The stream,
-  schema and OEM tools share one conversion helper.
+  schema and OEM tools share one conversion helper, which also handles maps.
+- Retracted ten audit sidecars whose schemas were emptied in March but still
+  read silver or bronze: three audio, two GAL ping, four input and one
+  navigation. A test keeps emptied schemas and their sidecars in step.
 
 ### Status and next steps
 
-Complete. No schema, sidecar or capture changed. Messages with a cited handler
+Complete. No schema or capture changed. Messages with a cited handler
 trace but no sidecar now read Unverified. Values missing from a proto3 enum
 decode as plain numbers rather than appearing in `unknown_fields`.
 
 1. Identify `TouchScreenConfig` field 4 and `ServiceDiscoveryResponse` field 16.
 2. Correct `UserSwitchStatus`, which lists positive codes for values its source
    gives as -1 to -9.
-3. Record sidecars for the traced messages that lack one, and retract
-   `InputChannelData.audit.yaml`, whose schema is already a tombstone.
+3. Record sidecars for the traced messages that lack one.
 
 ### Verification
 
-- `python -m pytest -q -ra -n3 analysis/tools` -> 1,911 passed, 3 expected skips
-- Validator, OEM parser and shared suites on protobuf 4.21.12 -> 181 passed
+- `python -m pytest -q -ra -n3 analysis/tools` -> 1,882 passed, 3 expected skips
+- Validator, OEM parser and shared suites on protobuf 4.21.12 -> 197 passed
 - `make PYTHON=python proto-check annotation-check` -> 248 schemas, 0 changed
-- New tests against the previous code and docs -> 28 failed as intended
+- New tests against the previous code and docs -> 29 failed as intended
 - `git diff --check` -> exit 0
