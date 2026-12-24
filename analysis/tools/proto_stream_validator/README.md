@@ -28,6 +28,11 @@ are negotiated per session. The validator
 skips raw AV media, named AV acknowledgments and AV IDs without published
 payloads. A hex message name is usable when the numeric mapping is known.
 
+Wire data the schema does not describe is listed in a row's `unknown_fields`,
+as dotted paths at any nesting depth. An unlisted proto2 enum value appears as
+`field=value`. The baselines lock this list, so a newly seen unknown field fails
+validation until the schema is extended or the baseline is blessed.
+
 A missing proto2 required field fails decoding. Navigation message `0x8008`
 uses the `VehicleEnergyForecastMessage` wrapper. Its optional
 `vehicle_energy_forecast` bytes decode to a nested object when present.

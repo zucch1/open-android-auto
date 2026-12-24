@@ -2,6 +2,9 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | ChannelOpenRequest | Silver | apk_static + cross_version | [ChannelOpenRequestMessage.audit.yaml](../../oaa/control/ChannelOpenRequestMessage.audit.yaml) |
@@ -12,13 +15,13 @@
 | AVMediaAckIndication | Silver | apk_static + cross_version | [AVMediaAckIndicationMessage.audit.yaml](../../oaa/av/AVMediaAckIndicationMessage.audit.yaml) |
 | AVInputOpenRequest | Silver | apk_static + cross_version | [AVInputOpenRequestMessage.audit.yaml](../../oaa/av/AVInputOpenRequestMessage.audit.yaml) |
 | AVInputOpenResponse | Silver | apk_static + cross_version | [AVInputOpenResponseMessage.audit.yaml](../../oaa/av/AVInputOpenResponseMessage.audit.yaml) |
-| AVChannelMessageIds (enum) | Unverified | -- | -- |
+| AVChannelMessage (enum) | Bronze | apk_deep_trace | [AVChannelMessageIdsEnum.audit.yaml](../../oaa/av/AVChannelMessageIdsEnum.audit.yaml) |
 | AudioFocusRequest | Silver | apk_static + cross_version | [AudioFocusRequestMessage.audit.yaml](../../oaa/audio/AudioFocusRequestMessage.audit.yaml) |
 | AudioFocusResponse | Silver | apk_static + cross_version | [AudioFocusResponseMessage.audit.yaml](../../oaa/audio/AudioFocusResponseMessage.audit.yaml) |
 | AudioFocusType (enum) | Unverified | -- | -- |
 | AudioFocusState (enum) | Unverified | -- | -- |
-| VideoFocusIndication | Silver | apk_static + cross_version | [VideoFocusIndicationMessage.audit.yaml](../../oaa/video/VideoFocusIndicationMessage.audit.yaml) |
-| VideoFocusRequest | Silver | apk_static + cross_version | [VideoFocusRequestMessage.audit.yaml](../../oaa/video/VideoFocusRequestMessage.audit.yaml) |
+| VideoFocusIndication | Gold | apk_deep_trace + apk_static + cross_version + deep_trace | [VideoFocusIndicationMessage.audit.yaml](../../oaa/video/VideoFocusIndicationMessage.audit.yaml) |
+| VideoFocusRequest | Gold | apk_deep_trace + apk_static + cross_version + deep_trace | [VideoFocusRequestMessage.audit.yaml](../../oaa/video/VideoFocusRequestMessage.audit.yaml) |
 | VideoFocusMode (enum) | Unverified | -- | -- |
 
 ## Overview
@@ -381,7 +384,7 @@ message AudioFocusResponse {
 
 ## Video Focus (Channel 3)
 
-> Confidence: Silver [apk_static + cross_version] -- see [VideoFocusIndicationMessage.audit.yaml](../../oaa/video/VideoFocusIndicationMessage.audit.yaml)
+> Confidence: Gold [apk_deep_trace + apk_static + cross_version + deep_trace] -- see [VideoFocusIndicationMessage.audit.yaml](../../oaa/video/VideoFocusIndicationMessage.audit.yaml)
 
 ### Video Focus (0x8007 / 0x8008)
 

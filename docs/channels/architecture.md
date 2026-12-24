@@ -456,6 +456,6 @@ For the complete divergence analysis including version-alignment attribution, se
 
 - [Protocol Reference](../protocol-reference.md) -- per-message field tables and msg ID catalog
 - [Channel Map](../channel-map.md) -- full channel ID table with message listings
-- [Confidence Tiers](../verification/01-confidence-tiers.md) -- Platinum/Gold/Silver/Bronze tier system
+- [Confidence Tiers](../verification/01-confidence-tiers.md) -- evidence tier system
 - [Capture Non-Claim Boundary](../verification/06-capture-non-claim-boundary.md) -- what wire captures can and cannot prove
 - [VW-vs-DHU Divergence Report](../../analysis/reports/oem-vw/dhu-divergence.md) -- full OEM divergence analysis

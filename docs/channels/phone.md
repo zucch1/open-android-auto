@@ -6,6 +6,9 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | PhoneStatusUpdate | **Gold** | apk_deep_trace (2026-03-06) | [PhoneStatusMessage.audit.yaml](../../oaa/phone/PhoneStatusMessage.audit.yaml) |
@@ -14,13 +17,13 @@
 | ~~VoiceSessionRequest~~ | **Relocated** | Moved to Control channel (msg 17, wcu) | [VoiceSessionRequestMessage.audit.yaml](../../oaa/control/VoiceSessionRequestMessage.audit.yaml) |
 | PhoneStatusInput | **Gold** | apk_deep_trace (2026-03-06) | [PhoneStatusInputMessage.audit.yaml](../../oaa/phone/PhoneStatusInputMessage.audit.yaml) |
 | PhoneCallState (enum) | **Gold** | apk_deep_trace (2026-03-06) | [PhoneCallStateEnum.audit.yaml](../../oaa/phone/PhoneCallStateEnum.audit.yaml) |
-| ~~PhoneStatusChannel~~ | **Retracted** | Empty proto3 message with no fields, SDP marker only | -- |
+| PhoneStatusChannel | **Gold** | apk_deep_trace; empty message, service discovery marker only | [ChannelDescriptorData.audit.yaml](../../oaa/control/ChannelDescriptorData.audit.yaml) |
 
 ## Overview
 
 Channel 12 (`PHONE_STATUS`) carries call state and availability information from the phone to the head unit. This is a relatively thin channel -- the phone handles actual telephony, and this channel primarily notifies the HU about call state changes for UI display (incoming call banners, active call indicators, signal strength).
 
-The channel has 3 active proto files (PhoneStatusMessage, PhoneStatusInputMessage, PhoneCallStateEnum) after relocations and retraction. CallAvailabilityStatus and VoiceSessionRequest were relocated to the **Control channel** during verification. See [cross-version mapping table](../cross-version/phone.md) for version stability across 15.9, 16.1, and 16.2.
+The channel has 3 active proto files (PhoneStatusMessage, PhoneStatusInputMessage, PhoneCallStateEnum) after relocations. `PhoneStatusChannel` is declared in `ChannelDescriptorData.proto`. CallAvailabilityStatus and VoiceSessionRequest were relocated to the **Control channel** during verification. See [cross-version mapping table](../cross-version/phone.md) for version stability across 15.9, 16.1, and 16.2.
 
 **Scope boundary:** DTMF tone input and contact synchronization are NOT part of this channel. These functions likely flow through Bluetooth HFP profile and Android's Contacts provider respectively, not the AA wire protocol. See [Evidence Gaps](#evidence-gaps) for details.
 
@@ -28,7 +31,7 @@ The channel has 3 active proto files (PhoneStatusMessage, PhoneStatusInputMessag
 
 ## Message Catalog
 
-> Confidence: Silver [apk_static, cross_version] -- all messages Silver except PhoneStatusChannel (Unverified, empty config message)
+> Evidence: apk_static, cross_version. PhoneStatusChannel is an empty config message
 
 | MsgID | Message | Direction | Purpose |
 |-------|---------|-----------|---------|
@@ -36,7 +39,7 @@ The channel has 3 active proto files (PhoneStatusMessage, PhoneStatusInputMessag
 | 0x8002 | PhoneStatusInput | HU -> Phone | D-pad input from HU to phone |
 | ~~--~~ | ~~CallAvailabilityStatus~~ | — | **RELOCATED** to Control channel (msg 24, HU→Phone) |
 | ~~--~~ | ~~VoiceSessionRequest~~ | — | **RELOCATED** to Control channel (msg 17, Phone→HU) |
-| ~~--~~ | ~~PhoneStatusChannel~~ | — | **RETRACTED** — empty SDP marker, no fields |
+| -- | PhoneStatusChannel | HU -> Phone | Empty service discovery marker (`ChannelDescriptor` field 10), not sent on this channel |
 
 ### PhoneStatusUpdate (0x8001)
 
@@ -112,7 +115,7 @@ The phone drives all state transitions. PhoneStatusUpdate with an empty `calls` 
 
 ## PhoneStatusInput and Instrument Cluster Connection
 
-> Confidence: Silver [apk_static, cross_version] -- PhoneStatusInput is Silver; shared enum is structurally confirmed
+> Evidence: apk_static, cross_version. The shared enum is structurally confirmed
 
 PhoneStatusInput carries d-pad navigation events using the same 0-7 enum values as InstrumentClusterAction on the navigation channel:
 
@@ -234,12 +237,11 @@ void on_voice_button_release() {
 - [VoiceSessionRequestMessage.proto](../../oaa/control/VoiceSessionRequestMessage.proto) **(relocated to oaa/control/)**
 - [PhoneStatusInputMessage.proto](../../oaa/phone/PhoneStatusInputMessage.proto)
 - [PhoneCallStateEnum.proto](../../oaa/phone/PhoneCallStateEnum.proto)
-- [PhoneStatusChannelData.proto](../../oaa/phone/PhoneStatusChannelData.proto) **(RETRACTED — empty, no fields)**
 
 ### Audit Sidecars
 - [PhoneStatusMessage.audit.yaml](../../oaa/phone/PhoneStatusMessage.audit.yaml)
-- [CallAvailabilityMessage.audit.yaml](../../oaa/phone/CallAvailabilityMessage.audit.yaml)
-- [VoiceSessionRequestMessage.audit.yaml](../../oaa/phone/VoiceSessionRequestMessage.audit.yaml)
+- [CallAvailabilityMessage.audit.yaml](../../oaa/control/CallAvailabilityMessage.audit.yaml)
+- [VoiceSessionRequestMessage.audit.yaml](../../oaa/control/VoiceSessionRequestMessage.audit.yaml)
 - [PhoneStatusInputMessage.audit.yaml](../../oaa/phone/PhoneStatusInputMessage.audit.yaml)
 - [PhoneCallStateEnum.audit.yaml](../../oaa/phone/PhoneCallStateEnum.audit.yaml)
 

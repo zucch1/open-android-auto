@@ -6,16 +6,19 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | NavigationTurnEvent | Silver | Deprecated flat turn event; legacy image-bearing `0x8004` / `32772` path remains source-backed in 16.2 | [NavigationTurnEventMessage.audit.yaml](../../oaa/navigation/NavigationTurnEventMessage.audit.yaml) |
-| LegacyNavigationTurnEvent | **Gold** | apk_deep_trace (2026-03-06) — NEW | (0x8005, vyx in 16.2) |
+| LegacyNavigationTurnEvent | **Unverified** | apk_deep_trace (2026-03-06) — NEW | (0x8005, vyx in 16.2) |
 | VehicleEnergyForecastMessage | Unverified | Wrapper for serialized VehicleEnergyForecast (0x8008, PDK >= 5.1) | [Schema](../../oaa/navigation/VehicleEnergyForecastMessage.proto) |
-| NavigationNotification | Gold | apk_static + cross_version + **wire_verified** | [NavigationNotificationMessage.audit.yaml](../../oaa/navigation/NavigationNotificationMessage.audit.yaml) |
-| NavigationNextTurnDistanceEvent | Gold | apk_static + cross_version + **wire_verified** | [NavigationTurnEventMessage.audit.yaml](../../oaa/navigation/NavigationTurnEventMessage.audit.yaml) |
+| NavigationNotification | Silver | apk_static + cross_version + **wire_verified** | [NavigationNotificationMessage.audit.yaml](../../oaa/navigation/NavigationNotificationMessage.audit.yaml) |
+| NavigationNextTurnDistanceEvent | Silver | apk_static + cross_version + **wire_verified** | [NavigationTurnEventMessage.audit.yaml](../../oaa/navigation/NavigationTurnEventMessage.audit.yaml) |
 | NavigationDistance | Silver | apk_static + cross_version | [NavigationDistanceMessage.audit.yaml](../../oaa/navigation/NavigationDistanceMessage.audit.yaml) |
 | NavigationDistanceDisplay | Silver | apk_static + cross_version | [NavigationDistanceDisplayData.audit.yaml](../../oaa/navigation/NavigationDistanceDisplayData.audit.yaml) |
-| NavigationState | Gold | apk_static + cross_version + **wire_verified** | [NavigationStateMessage.audit.yaml](../../oaa/navigation/NavigationStateMessage.audit.yaml) |
+| NavigationState | Silver | apk_static + cross_version + **wire_verified** | [NavigationStateMessage.audit.yaml](../../oaa/navigation/NavigationStateMessage.audit.yaml) |
 | NavigationFocusRequest | Silver | apk_static + cross_version | [NavigationFocusRequestMessage.audit.yaml](../../oaa/navigation/NavigationFocusRequestMessage.audit.yaml) |
 | NavigationFocusResponse | Silver | apk_static + cross_version | [NavigationFocusResponseMessage.audit.yaml](../../oaa/navigation/NavigationFocusResponseMessage.audit.yaml) |
 | ~~NavigationFocusIndication~~ | **Retracted** | wbg=SensorErrorStatus in 16.2, not a focus message | [NavigationFocusIndicationMessage.audit.yaml](../../oaa/navigation/NavigationFocusIndicationMessage.audit.yaml) |
@@ -26,8 +29,8 @@
 | ManeuverType (enum) | Unverified | -- | -- |
 | TurnSide (enum) | Unverified | -- | -- |
 | NavigationType (enum) | Unverified | -- | -- |
-| InstrumentClusterStart | **Gold** | apk_deep_trace (2026-03-06) — direction fixed (HU→Phone) | (0x8001, vze in 16.2) |
-| InstrumentClusterStop | **Gold** | apk_deep_trace (2026-03-06) — direction fixed (HU→Phone) | (0x8002, vzf in 16.2) |
+| InstrumentClusterStart | **Unverified** | apk_deep_trace (2026-03-06) — direction fixed (HU→Phone) | (0x8001, vze in 16.2) |
+| InstrumentClusterStop | **Unverified** | apk_deep_trace (2026-03-06) — direction fixed (HU→Phone) | (0x8002, vzf in 16.2) |
 | ~~InstrumentClusterInput~~ | **Retracted** | Wrong class — vzl is OverlayParameters, not a wire message | See LegacyNavigationTurnEvent (0x8005) |
 | InstrumentClusterAction (enum) | Unverified | -- | -- |
 
@@ -47,7 +50,7 @@ This is the deepest channel in the protocol: 14 proto files, 31 cross-version ma
 
 ### Turn Guidance
 
-> Confidence: NavigationNotification and NavigationNextTurnDistanceEvent are **Gold** [apk_static, cross_version, wire_verified — 2026-03-04 decrypted capture]; NavigationTurnEvent is Silver; ManeuverType and TurnSide enums are Unverified but values map 1:1 to Android `Maneuver.TYPE_*` constants
+> Evidence: apk_static and cross_version, with NavigationNotification and NavigationNextTurnDistanceEvent also seen in a decrypted capture (2026-03-04). The ManeuverType and TurnSide enums have no sidecar, but their values map 1:1 to Android `Maneuver.TYPE_*` constants
 
 | MsgID | Message | Direction | Purpose |
 |-------|---------|-----------|---------|
@@ -89,7 +92,7 @@ Source-backed note: native `NavigationNotification` / `32774` remains semantic-o
 
 ### Navigation State
 
-> Confidence: NavigationState is **Gold** [apk_static, cross_version, wire_verified — 2026-03-04]; focus messages are Silver
+> Evidence: apk_static, cross_version and a decrypted capture (2026-03-04) for NavigationState
 
 | MsgID | Message | Direction | Purpose |
 |-------|---------|-----------|---------|
@@ -108,7 +111,7 @@ Source-backed note: native `NavigationNotification` / `32774` remains semantic-o
 
 ### Channel Configuration
 
-> Confidence: Silver [apk_static, cross_version] -- NavigationChannel, NavigationChannelConfig, NavigationImageOptions all Silver; NavigationType enum Unverified
+> Evidence: apk_static, cross_version. The NavigationType enum has no audit sidecar
 
 | Message | Direction | Purpose |
 |---------|-----------|---------|
@@ -120,7 +123,7 @@ These protos exist in service discovery, but current 16.2 source work did not fi
 
 ### Instrument Cluster
 
-> Confidence: InstrumentClusterStart and InstrumentClusterStop are **Gold** [apk_deep_trace — 2026-03-06]; ~~InstrumentClusterInput~~ **retracted** (vzl is OverlayParameters, not a wire message)
+> Evidence: apk_deep_trace (2026-03-06) for InstrumentClusterStart and InstrumentClusterStop; ~~InstrumentClusterInput~~ **retracted** (vzl is OverlayParameters, not a wire message)
 
 | MsgID | Message | Direction | Purpose |
 |-------|---------|-----------|---------|
@@ -133,7 +136,7 @@ See [Instrument Cluster](#instrument-cluster-1) section below for details.
 
 ### Enums
 
-> Confidence: Unverified (ManeuverType, TurnSide, NavigationType) / Silver (LaneShape)
+> Evidence: ManeuverType, TurnSide and NavigationType have no audit sidecar. LaneShape does
 
 | Enum | Values | Used In |
 |------|--------|---------|
@@ -288,7 +291,7 @@ Note: values 30-31 are not defined in the enum (gap between MERGE and ROUNDABOUT
 
 ## LaneShape Reference
 
-> Confidence: Silver [apk_static, cross_version] -- LaneShape has an audit sidecar
+> Evidence: apk_static, cross_version -- LaneShape has an audit sidecar
 
 LaneShape has 10 values used in NavigationLaneDirection to indicate what directions a lane supports. See [LaneShapeEnum.proto](../../oaa/navigation/LaneShapeEnum.proto).
 
@@ -320,7 +323,7 @@ From DHU 2.1 kitchen sink capture during Google Maps navigation (2026-02-28):
 | turn_direction | `RIGHT` (2) | TurnSide enum |
 | distance_meters | 450 | Distance to next turn |
 
-> Confidence: Silver [apk_static, cross_version] -- proto field structure verified; DHU values are illustrative, not normative
+> Evidence: apk_static, cross_version -- proto field structure verified; DHU values are illustrative, not normative
 
 The DHU cluster display also showed structured navigation data:
 
@@ -340,7 +343,7 @@ These observations confirm that NavigationTurnEvent fires at approximately 1Hz d
 
 ## Instrument Cluster
 
-> Confidence: **Gold** [apk_deep_trace — 2026-03-06] — InstrumentClusterStart and InstrumentClusterStop verified; ~~InstrumentClusterInput~~ retracted
+> Evidence: apk_deep_trace (2026-03-06) for InstrumentClusterStart and InstrumentClusterStop; ~~InstrumentClusterInput~~ retracted
 
 The instrument cluster is a secondary navigation display, typically behind the steering wheel. These messages manage the cluster session lifecycle, not the navigation data itself -- turn events and state flow through NavigationNotification/NavigationState on the same channel.
 
@@ -440,7 +443,7 @@ Track `NavigationState` to know when to show/hide navigation UI:
 - [LaneShapeEnum.audit.yaml](../../oaa/navigation/LaneShapeEnum.audit.yaml)
 
 ### Cross-References
-- [Navigation Verification Report](../../analysis/reports/proto-verification/navigation.md) (Gold verification — 2026-03-06)
+- [Navigation Verification Report](../../analysis/reports/proto-verification/navigation.md) (2026-03-06)
 - [Navigation Cross-Version Mapping](../cross-version/navigation.md) (31 mappings across v15.9, v16.1, v16.2)
 - [Channel Map](../channel-map.md) (Channel 11: Navigation Status)
 - [Channel Lifecycle](../interactions/04-channel-lifecycle.md) (channel open/close flow)

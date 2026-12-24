@@ -2,10 +2,13 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
-| ControlMessageIds (enum) | Unverified | -- | -- |
-| VersionResponseStatus (enum) | Unverified | -- | -- |
+| ControlMessage (enum) | Unverified | -- | -- |
+| ProtocolStatus (enum) | Unverified | -- | -- |
 | AuthCompleteIndication | Silver | apk_static + cross_version | [AuthCompleteIndicationMessage.audit.yaml](../../oaa/control/AuthCompleteIndicationMessage.audit.yaml) |
 | BindingRequest | Silver | apk_static + cross_version | [BindingRequestMessage.audit.yaml](../../oaa/control/BindingRequestMessage.audit.yaml) |
 | BindingResponse | Silver | apk_static + cross_version | [BindingResponseMessage.audit.yaml](../../oaa/control/BindingResponseMessage.audit.yaml) |
@@ -52,7 +55,7 @@ Phone                                    Head Unit
 
 ## Step 1: Version Exchange
 
-> Confidence: Unverified [--] -- ControlMessageIds and VersionResponseStatus enums have no audit sidecars
+> Confidence: Unverified [--] -- ControlMessage and ProtocolStatus enums have no audit sidecars
 >
 > The version exchange uses raw binary, not protobuf messages. The message IDs (0x0001, 0x0002) are defined in `ControlMessageIdsEnum.proto` which is Unverified. However, these IDs are well-established in aasdk and production implementations.
 

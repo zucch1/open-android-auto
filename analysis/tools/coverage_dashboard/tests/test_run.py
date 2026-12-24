@@ -132,16 +132,16 @@ def test_live_snapshot() -> None:
         f"Expected 15 gold, got {total_gold}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
-    assert total_silver == 118, (
-        f"Expected 118 silver, got {total_silver}. "
+    assert total_silver == 109, (
+        f"Expected 109 silver, got {total_silver}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
-    assert total_bronze == 23, (
-        f"Expected 23 bronze, got {total_bronze}. "
+    assert total_bronze == 22, (
+        f"Expected 22 bronze, got {total_bronze}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
-    assert total_retracted == 13, (
-        f"Expected 13 retracted, got {total_retracted}. "
+    assert total_retracted == 23, (
+        f"Expected 23 retracted, got {total_retracted}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
     assert total_superseded == 0, (

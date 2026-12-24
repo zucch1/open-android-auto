@@ -15,6 +15,7 @@ def test_layer2_uses_service_and_validates_empty_and_wrapped_payloads(tmp_path):
         ("nav_status", 3, 0x8008, "0a021801"),
         ("nav_status", 3, 0x8008, "0a0118"),  # Malformed inner message.
         ("media_sink", 9, 0x8014, "1001"),
+        ("sensor_source", 1, 0x8004, "08631002"),  # Unlisted sensor type.
     ]
     capture.write_text("".join(
         json.dumps(dict(ts_ms=0, direction="Phone->HU", service_type=service,
@@ -23,7 +24,18 @@ def test_layer2_uses_service_and_validates_empty_and_wrapped_payloads(tmp_path):
         for service, channel, mid, body in frames
     ))
     issues, stats = run_layer2(bundle, capture)
-    assert stats == {"decoded": 3, "failed": 2, "unmapped": 0, "total": 5}
+    assert stats == {"decoded": 4, "failed": 2, "unmapped": 0, "total": 6}
     assert {i.proto_message for i in issues if i.kind == IssueKind.PARSE_FAILURE} == {
         "PingRequest", "VehicleEnergyForecastMessage",
     }
+
+
+def test_layer2_reports_nested_unknown_fields(tmp_path):
+    """The capture advertises a touch screen carrying an unlisted field 4."""
+    bundle = build_descriptor_bundle(Path.cwd(), tmp_path)
+    capture = Path("analysis/captures/non_media/general.converted.jsonl")
+    issues, _ = run_layer2(bundle, capture)
+    details = [i.detail for i in issues if i.kind == IssueKind.UNKNOWN_WIRE_FIELD]
+    assert [d.split(" seen")[0] for d in details] == [
+        "unknown field 16", "unknown field channels.input_channel.touch_screen_configs.4",
+    ]

@@ -101,6 +101,9 @@ When adding a new proto:
 2. Record at least one evidence entry (APK analysis, DHU observation, etc.)
 3. Run `annotate.py` to sync confidence comments into the proto file
 
+The channel and session docs quote these tiers. `make verify` fails when a quoted
+tier differs from the sidecar, so update both together.
+
 Sidecar format and schema: [`docs/verification/02-audit-trail-format.md`](docs/verification/02-audit-trail-format.md)
 
 ### Annotation Tool

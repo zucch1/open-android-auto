@@ -7,7 +7,7 @@ import pytest
 pytest.importorskip("google.protobuf")
 
 from analysis.tools.proto_stream_validator import message_map
-from analysis.tools.proto_stream_validator.decode import decode_payload
+from analysis.tools.proto_stream_validator.decode import decode_payload, decode_with_unknowns
 from analysis.tools.proto_stream_validator.descriptors import build_descriptor_bundle
 
 
@@ -68,3 +68,25 @@ def test_energy_forecast_wrapper(bundle, service):
     assert decode_payload(bundle, name, bytes.fromhex("0a00")) == {"vehicle_energy_forecast": {}}
     with pytest.raises(ValueError, match="failed to decode .*VehicleEnergyForecast:"):
         decode_payload(bundle, name, bytes.fromhex("0a0118"))
+
+
+@pytest.mark.parametrize(("name", "payload", "expected"), [
+    ("oaa.proto.data.TouchScreenConfig", "0801100120007801", {"4", "15"}),
+    # A declared proto2 enum field with a value the schema does not list.
+    ("oaa.proto.messages.MediaPlaybackStatus", "0863", {"playback_state=99"}),
+    ("oaa.proto.messages.MediaPlaybackStatus", "08ffffffffffffffffff01", {"playback_state=-1"}),
+    ("oaa.proto.data.InputChannelConfig", "12060801100120001206080110012800",
+     {"touch_screen_configs.4", "touch_screen_configs.5"}),
+    # The energy forecast travels as serialized bytes inside its wrapper.
+    ("oaa.proto.messages.VehicleEnergyForecastMessage", "0a03f80701", {"vehicle_energy_forecast.127"}),
+    ("oaa.proto.messages.PingRequest", "0801", set()),
+])
+def test_unknown_fields_are_found_at_every_depth(bundle, name, payload, expected):
+    assert decode_with_unknowns(bundle, name, bytes.fromhex(payload))[1] == expected
+
+
+def test_unlisted_proto3_enum_values_stay_numeric_beside_named_ones(bundle):
+    """protobuf 4.21 used to raise on this sensor type instead of decoding it."""
+    assert decode_payload(bundle, "oaa.proto.messages.SensorError", bytes.fromhex("08631002")) == {
+        "sensor_type": 99, "error_status": "SENSOR_ERROR_TRANSIENT",
+    }

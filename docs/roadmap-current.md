@@ -4,8 +4,8 @@
 
 - APK v16.1 and v16.2 protobuf catalogs finalized with reproducible indexing workflow.
 - GAL gap coverage complete — all 14 channel handler types have proto definitions and documentation.
-- GAL proto verification complete — 194 Gold protos across all 14 channels, 29 retractions, 75 schema fixes.
-- SDP proto verification complete — 112 Gold protos, full ChannelDescriptor tree verified.
+- GAL proto verification complete — 194 protos traced (rated Gold under the rules of the time) across all 14 channels, 29 retractions, 75 schema fixes.
+- SDP proto verification complete — 112 protos traced (rated Gold under the rules of the time), full ChannelDescriptor tree verified.
 - 234 `.proto` files across 17 categories in the `oaa/` tree.
 - Non-media capture-based protobuf regression validation (`proto_stream_validator`) operational with locked baselines.
 - Cross-version comparison tooling (v16.1 vs v16.2) built and producing diff reports.
@@ -31,6 +31,11 @@
   the default verification run.
   Review decoded field changes before updating baselines. Validate new dispatch
   mappings against compiled schemas and keep unsupported AV payloads excluded.
+
+- Unknown wire fields are locked in the capture baselines at every nesting level,
+  and confidence tiers quoted in the channel and session docs are checked against
+  the audit sidecars. Current tier counts are in the
+  [coverage dashboard](../analysis/reports/coverage-dashboard/coverage-dashboard.md).
 
 - Issue #8's AV codec enum identity is corrected in both `AVChannel` and
   `AVInputChannel`, with Android Auto 17.3 validator evidence and a compiled-
@@ -61,6 +66,11 @@
 - Investigate issue #10's Chevrolet cluster-view evidence by testing whether
   CLUSTER video and semantic navigation guidance are simultaneous feeds selected
   locally by the vehicle before acquiring a matching Google Maps APK.
+- Identify two fields the captures carry without a schema: `TouchScreenConfig`
+  field 4 (varint, 0) and `ServiceDiscoveryResponse` field 16 (nested values
+  3000, 1000, 200 and 5).
+- `UserSwitchStatus` lists positive error codes, while its source gives -1 to -9
+  on the wire. Correct the values from evidence.
 - Do not reopen the reconciled Task 13 evidence boundaries without new direct
   message/field evidence.
 - Reconstruct any real protocol-facing capability or connection schemas only from trusted service/channel parents or wire evidence; do not reuse the retracted bundled-library names.

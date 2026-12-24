@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
+from analysis.tools.proto_stream_validator.descriptors import build_descriptor_bundle
 from analysis.tools.proto_stream_validator.filtering import is_phase1_non_media
-from analysis.tools.proto_stream_validator.message_map import resolve_message_type
+from analysis.tools.proto_stream_validator.message_map import _MESSAGE_TYPE_BY_SERVICE, resolve_message_type
 from analysis.tools.proto_stream_validator.models import Frame
 
 
@@ -211,3 +214,49 @@ def test_negotiated_service_overrides_legacy_channel_number():
     assert resolve_message_type("Phone->HU", 3, 0x8008, service_type="navigation") == (
         "oaa.proto.messages.VehicleEnergyForecastMessage"
     )
+
+
+@pytest.mark.parametrize(("service", "mid", "name"), [
+    ("navigation", 0x8004, "NavigationTurnEvent"),
+    ("navigation", 0x8005, "LegacyNavigationTurnEvent"),
+    ("sensor_source", 0x8004, "SensorError"),
+    ("input_source", 0x8004, "InputBindingNotification"),
+    ("control", 0x0009, "ChannelCloseNotification"),
+    ("control", 0x0014, "CarConnectedDevicesRequest"),
+    ("control", 0x0015, "CarConnectedDevicesResponse"),
+    ("control", 0x0016, "UserSwitchRequest"),
+    ("control", 0x0017, "BatteryStatusNotification"),
+    ("control", 0x0019, "UserSwitchResponse"),
+    ("control", 0x001A, "ServiceDiscoveryUpdate"),
+])
+def test_published_messages_absent_from_the_captures_resolve(service, mid, name):
+    assert resolve_message_type("HU->Phone", 9, mid, service_type=service) == f"oaa.proto.messages.{name}"
+
+
+# Published IDs that deliberately have no payload mapping.
+_UNMAPPED_IDS = {
+    "control": {0x0000, 0x0001, 0x0002, 0x0003},  # Padding, version and TLS bytes.
+    "media_sink": {0x0000, 0x0001, 0x800B, 0x800C},  # Raw media; no published payload.
+    "input_source": {0x0000},
+    "sensor_source": {0x0000},
+    "bluetooth": {0x0000},
+    "wifi_projection": {0x0000, 0x8001},  # No handler or payload found for 0x8001.
+}
+
+
+@pytest.mark.parametrize(("path", "service"), [
+    ("control/ControlMessageIdsEnum", "control"),
+    ("av/AVChannelMessageIdsEnum", "media_sink"),
+    ("input/InputChannelMessageIdsEnum", "input_source"),
+    ("sensor/SensorChannelMessageIdsEnum", "sensor_source"),
+    ("bluetooth/BluetoothChannelMessageIdsEnum", "bluetooth"),
+    ("wifi/WifiChannelMessageIdsEnum", "wifi_projection"),
+])
+def test_every_published_message_id_is_mapped_or_listed_as_unmapped(path, service, tmp_path):
+    """A new ID needs a mapping, or an entry above saying why it has none."""
+    pool = build_descriptor_bundle(Path(__file__).resolve().parents[4], tmp_path).pool
+    schema = pool.FindFileByName(f"oaa/{path}.proto")
+    enums = [enum for wrapper in schema.message_types_by_name.values() for enum in wrapper.enum_types]
+    published = {value.number for enum in enums for value in enum.values}
+    unmapped = {mid for mid in published if (service, mid) not in _MESSAGE_TYPE_BY_SERVICE}
+    assert published and unmapped == _UNMAPPED_IDS[service]

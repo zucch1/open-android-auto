@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+
 from analysis.tools.oem_vw_parser.io import load_vw_capture
 from analysis.tools.oem_vw_parser.models import (
     UnifiedRecord,
@@ -201,3 +203,12 @@ def test_reassembled_never_populated(vw_micro_path, bundle):
     classified, _ = classify_capture(records, bundle)
     assert all(cr.label != "reassembled" for cr in classified)
     assert all(cr.label != "unattributed" for cr in classified)
+
+
+def test_unlisted_enum_value_does_not_stop_classification(bundle):
+    """A sensor error for an unlisted sensor type still decodes on every runtime."""
+    payload = bytes.fromhex("800408631002")
+    record = replace(make_record(0x8004, "in", len(payload)), payload=payload,
+                     channel_id=1, service_type="sensor_source")
+    classified, _ = classify_capture([record], bundle)
+    assert classified[0].tier == "A" and classified[0].schema_decoded
