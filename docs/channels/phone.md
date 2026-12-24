@@ -17,13 +17,13 @@ Unverified, even where the evidence column cites a trace.
 | ~~VoiceSessionRequest~~ | **Relocated** | Moved to Control channel (msg 17, wcu) | [VoiceSessionRequestMessage.audit.yaml](../../oaa/control/VoiceSessionRequestMessage.audit.yaml) |
 | PhoneStatusInput | **Gold** | apk_deep_trace (2026-03-06) | [PhoneStatusInputMessage.audit.yaml](../../oaa/phone/PhoneStatusInputMessage.audit.yaml) |
 | PhoneCallState (enum) | **Gold** | apk_deep_trace (2026-03-06) | [PhoneCallStateEnum.audit.yaml](../../oaa/phone/PhoneCallStateEnum.audit.yaml) |
-| ~~PhoneStatusChannel~~ | **Retracted** | Empty proto3 message with no fields, SDP marker only | -- |
+| PhoneStatusChannel | **Gold** | apk_deep_trace; empty message, service discovery marker only | [ChannelDescriptorData.audit.yaml](../../oaa/control/ChannelDescriptorData.audit.yaml) |
 
 ## Overview
 
 Channel 12 (`PHONE_STATUS`) carries call state and availability information from the phone to the head unit. This is a relatively thin channel -- the phone handles actual telephony, and this channel primarily notifies the HU about call state changes for UI display (incoming call banners, active call indicators, signal strength).
 
-The channel has 3 active proto files (PhoneStatusMessage, PhoneStatusInputMessage, PhoneCallStateEnum) after relocations and retraction. CallAvailabilityStatus and VoiceSessionRequest were relocated to the **Control channel** during verification. See [cross-version mapping table](../cross-version/phone.md) for version stability across 15.9, 16.1, and 16.2.
+The channel has 3 active proto files (PhoneStatusMessage, PhoneStatusInputMessage, PhoneCallStateEnum) after relocations. `PhoneStatusChannel` is declared in `ChannelDescriptorData.proto`. CallAvailabilityStatus and VoiceSessionRequest were relocated to the **Control channel** during verification. See [cross-version mapping table](../cross-version/phone.md) for version stability across 15.9, 16.1, and 16.2.
 
 **Scope boundary:** DTMF tone input and contact synchronization are NOT part of this channel. These functions likely flow through Bluetooth HFP profile and Android's Contacts provider respectively, not the AA wire protocol. See [Evidence Gaps](#evidence-gaps) for details.
 
@@ -39,7 +39,7 @@ The channel has 3 active proto files (PhoneStatusMessage, PhoneStatusInputMessag
 | 0x8002 | PhoneStatusInput | HU -> Phone | D-pad input from HU to phone |
 | ~~--~~ | ~~CallAvailabilityStatus~~ | — | **RELOCATED** to Control channel (msg 24, HU→Phone) |
 | ~~--~~ | ~~VoiceSessionRequest~~ | — | **RELOCATED** to Control channel (msg 17, Phone→HU) |
-| ~~--~~ | ~~PhoneStatusChannel~~ | — | **RETRACTED** — empty SDP marker, no fields |
+| -- | PhoneStatusChannel | HU -> Phone | Empty service discovery marker (`ChannelDescriptor` field 10), not sent on this channel |
 
 ### PhoneStatusUpdate (0x8001)
 

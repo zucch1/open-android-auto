@@ -359,7 +359,7 @@ void graceful_shutdown(ShutdownReason__Enum reason) {
 | No PingResponse received | Apply a local timeout policy. | Unverified |
 | No ByeByeResponse received | Not specified. Suggest: timeout and proceed with teardown. | Unverified |
 | Invalid ShutdownReason value | Values outside 1–8 leave the required reason unset. | Unverified |
-| PingRequest or PingResponse missing timestamp | The validator rejects the incomplete message. | Silver (proto structure) |
+| PingRequest or PingResponse missing timestamp | The validator rejects the incomplete message. | Required field in both schemas |
 | TCP keepalive failure | OS closes socket. Application detects as I/O error. | Observed in captures |
 | Unexpected disconnect (no ShutdownRequest) | Phone records as `CAR_NOT_RESPONDING` or `IO_ERROR` in DisconnectReason. | Unverified (phone-internal) |
 

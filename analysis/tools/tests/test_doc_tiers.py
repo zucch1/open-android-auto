@@ -28,6 +28,7 @@ _TIER_WORD = re.compile(rf"\b{_TIER}\b", re.IGNORECASE)
 _CALLOUT = re.compile(r"[>\s]*\**confidence\**:\**\s*\**([^\s*]*)", re.IGNORECASE)
 _COMMENT = re.compile(r"\s*// confidence:\s*(\S*)", re.IGNORECASE)
 _PROTO_LINK = re.compile(r"\]\(([^)]+\.proto)\)")
+_RATING = re.compile(r"\b(?:platinum|gold|silver|bronze)\b", re.IGNORECASE)
 _AUDIT_LINK = re.compile(r"\]\(([^)]+\.audit\.yaml)\)")
 _DECLARATION = re.compile(r"^(?:message|enum) (\w+)", re.MULTILINE)
 
@@ -75,6 +76,24 @@ def _linked_names(doc: Path, line: str) -> set[str]:
         proto = Path(str((doc.parent / link).resolve()).replace(".audit.yaml", ".proto"))
         names.update(_DECLARATION.findall(proto.read_text(encoding="utf-8")))
     return names
+
+
+def _row_problem(cells: list[str], tier_column: int | None) -> tuple[str, str] | None:
+    """Check what a table row says outside its tier column."""
+    others = " | ".join(cell for i, cell in enumerate(cells) if i != tier_column)
+    if rating := _RATING.search(others):
+        return f"states {rating[0]!r} outside a tier column", ""
+    if "retracted" not in " ".join(cells).lower():
+        return None
+    for name, kind in re.findall(r"~~`?(\w+)`?\s*(\(enum\))?", " | ".join(cells)):
+        # A retracted message may share its name with a live enum, and the reverse.
+        live = {
+            tier for stem, tier in TIERS.get(name, {}).items()
+            if stem.endswith("Enum") == bool(kind) and tier != "retracted"
+        }
+        if live:
+            return f"{name} is still published, not retracted", "/".join(sorted(live))
+    return None
 
 
 def _pair_problem(doc: Path, line: str) -> str | None:
@@ -194,7 +213,13 @@ def problems(doc: Path) -> Iterator[tuple[int, str, str]]:
                 elif tier is not None:
                     yield number, "tier column without a Message column", ""
                 continue
-            if columns is None or set(line) <= set("|-: "):
+            if set(line) <= set("|-: "):
+                continue
+            row_problem = _row_problem(cells, columns[1] if columns else None)
+            if row_problem:
+                yield number, *row_problem
+                continue
+            if columns is None:
                 continue
             if max(columns) >= len(cells):
                 yield number, "row is missing its tier", ""
@@ -212,8 +237,6 @@ def problems(doc: Path) -> Iterator[tuple[int, str, str]]:
             if label.startswith("~~"):
                 if tier != "retracted":
                     yield number, f"struck-out {label} is not marked Retracted", "retracted"
-                elif linked != {"retracted"} and label.strip("~`* ") in _linked_names(doc, line):
-                    yield number, f"{label} is not retracted", "/".join(sorted(linked))
                 continue
             name = re.match(r"\w+", label.strip("`*"))
             if name is None or (name[0] not in TIERS and name[0] not in NO_SCHEMA and tier != "retracted"):
@@ -258,7 +281,12 @@ def test_emptied_schemas_have_retracted_sidecars():
     ("| VideoFocusRequest | Gold | [a]({video}/Missing.audit.yaml) |", "missing sidecar"),
     ("| ActionTakenNotification | Bronze | -- |", "is not bronze"),
     ("| NoSuchMessage | Silver | -- |", "not a published message"),
-    ("| ~~VideoFocusRequest~~ | Retracted | [a]({video}/VideoFocusRequestMessage.audit.yaml) |", "is not retracted"),
+    ("| ~~VideoFocusRequest~~ | Retracted | [a]({video}/VideoFocusRequestMessage.audit.yaml) |", "still published"),
+    ("| ~~PhoneStatusChannel~~ | Retracted | -- |", "still published"),
+    ("| ~~AudioFocusState~~ | Retracted | -- |", None),
+    ("| PingRequest | Silver | Gold (proto structure) |", "outside a tier column"),
+    ("| Condition | Evidence |\n|---|---|\n| Missing timestamp | Gold (proto structure) |", "outside a tier column"),
+    ("| ID | Message | Purpose |\n|---|---|---|\n| -- | ~~PhoneStatusChannel~~ | **RETRACTED** |", "still published"),
     ("VideoFocusRequest is Gold.", "without linking"),
     ("VideoFocusRequest is gold.", "without linking"),
     ("> Confidence: Gold -- see [a]({video}/VideoFocusRequestMessage.audit.yaml)", None),
@@ -279,7 +307,7 @@ def test_emptied_schemas_have_retracted_sidecars():
 ])
 def test_checker_rejects_wrong_labels(tmp_path, row, problem):
     doc = tmp_path / "doc.md"
-    table = "| Message | Tier | Audit File |\n|---|---|---|\n" if row.startswith("|") else ""
+    table = "| Message | Tier | Audit File |\n|---|---|---|\n" if row.startswith("|") and "\n" not in row else ""
     doc.write_text(table + row.format(video=ROOT / "oaa/video") + "\n")
     found = [what for _, what, _ in problems(doc)]
     assert (not found) if problem is None else (len(found) == 1 and problem in found[0]), found

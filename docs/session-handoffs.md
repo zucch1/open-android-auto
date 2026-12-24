@@ -3677,6 +3677,8 @@ Complete. No schema, capture or baseline changed.
 - Retracted ten audit sidecars whose schemas were emptied in March but still
   read silver or bronze: three audio, two GAL ping, four input and one
   navigation. A test keeps emptied schemas and their sidecars in step.
+- `PhoneStatusChannel` was documented as retracted although
+  `ChannelDescriptor` field 10 uses it. It is live again at its Gold tier.
 
 ### Status and next steps
 
@@ -3691,8 +3693,8 @@ decode as plain numbers rather than appearing in `unknown_fields`.
 
 ### Verification
 
-- `python -m pytest -q -ra -n3 analysis/tools` -> 1,882 passed, 3 expected skips
-- Validator, OEM parser and shared suites on protobuf 4.21.12 -> 197 passed
+- `python -m pytest -q -ra -n3 analysis/tools` -> 1,887 passed, 3 expected skips
+- Validator, OEM parser and shared suites on protobuf 4.21.12 -> 202 passed
 - `make PYTHON=python proto-check annotation-check` -> 248 schemas, 0 changed
 - New tests against the previous code and docs -> 29 failed as intended
 - `git diff --check` -> exit 0
