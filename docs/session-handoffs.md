@@ -3652,3 +3652,42 @@ Complete. No schema, capture or baseline changed.
   `proto_stream_validator.run` -> exit 0 with 132 decoded and 3,665 unmapped
   (previously exit 2)
 - `git diff --check` -> exit 0
+
+## 2026-12-24 — Nested unknown fields, missing message IDs and quoted tiers
+
+### Changes and rationale
+
+- Both wire validators now find unknown fields at every nesting level. The
+  schema validator only looked at the top level and the stream validator did not
+  report them at all. The stream baselines lock the list in `unknown_fields`, so
+  a newly seen field fails validation.
+- Four baselines gained that list on their one `ServiceDiscoveryResponse` row.
+  It holds the known field 16 and a newly found `TouchScreenConfig` field 4.
+- Mapped eleven published messages the tools could not decode: `SensorError`,
+  `InputBindingNotification`, `NavigationTurnEvent`, `LegacyNavigationTurnEvent`
+  and seven control messages. A test requires every ID in the six message-ID
+  enums used by live channels to be mapped or listed as deliberately unmapped.
+- Confidence tiers quoted in the channel and session docs now match the audit
+  sidecars, enforced by `analysis/tools/tests/test_doc_tiers.py`. Section notes
+  keep their evidence and no longer repeat a tier. Media messages retracted in
+  March are no longer described as verified.
+
+### Status and next steps
+
+Complete. No schema, sidecar or capture changed. Messages with a cited handler
+trace but no sidecar now read Unverified. Values missing from a proto3 enum
+decode as plain numbers rather than appearing in `unknown_fields`.
+
+1. Identify `TouchScreenConfig` field 4 and `ServiceDiscoveryResponse` field 16.
+2. Correct `UserSwitchStatus`, which lists positive codes for values its source
+   gives as -1 to -9.
+3. Record sidecars for the traced messages that lack one, and retract
+   `InputChannelData.audit.yaml`, whose schema is already a tombstone.
+
+### Verification
+
+- `python -m pytest -q -ra -n3 analysis/tools` -> 1,900 passed, 3 expected skips
+- Validator and shared tool suites on protobuf 4.21.12 -> 126 passed
+- `make PYTHON=python proto-check annotation-check` -> 248 schemas, 0 changed
+- New tests against the previous code and docs -> 27 failed as intended
+- `git diff --check` -> exit 0

@@ -2,17 +2,20 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | ServiceDiscoveryRequest | Silver | apk_static + cross_version | [ServiceDiscoveryRequestMessage.audit.yaml](../../oaa/control/ServiceDiscoveryRequestMessage.audit.yaml) |
 | ServiceDiscoveryResponse | Silver | apk_static + cross_version | [ServiceDiscoveryResponseMessage.audit.yaml](../../oaa/control/ServiceDiscoveryResponseMessage.audit.yaml) |
-| ChannelDescriptor | Silver | apk_static + cross_version | [ChannelDescriptorData.audit.yaml](../../oaa/control/ChannelDescriptorData.audit.yaml) |
-| AVChannel | Silver | apk_static + cross_version | [AVChannelData.audit.yaml](../../oaa/av/AVChannelData.audit.yaml) |
+| ChannelDescriptor | Gold | apk_deep_trace + apk_static + cross_version | [ChannelDescriptorData.audit.yaml](../../oaa/control/ChannelDescriptorData.audit.yaml) |
+| AVChannel | Gold | apk_deep_trace + apk_static + cross_version | [AVChannelData.audit.yaml](../../oaa/av/AVChannelData.audit.yaml) |
 | AVInputChannel | Silver | apk_static + cross_version | [AVInputChannelData.audit.yaml](../../oaa/av/AVInputChannelData.audit.yaml) |
 | SensorChannel | Silver | apk_static + cross_version | [SensorChannelData.audit.yaml](../../oaa/sensor/SensorChannelData.audit.yaml) |
-| InputChannel | Silver | apk_static + cross_version | [InputChannelData.audit.yaml](../../oaa/input/InputChannelData.audit.yaml) |
+| InputChannelConfig | Gold | apk_deep_trace + apk_static + cross_version | [InputChannelConfigData.audit.yaml](../../oaa/input/InputChannelConfigData.audit.yaml) |
 | BluetoothChannel | Silver | apk_static + cross_version | [BluetoothChannelData.audit.yaml](../../oaa/bluetooth/BluetoothChannelData.audit.yaml) |
-| WifiChannel | Bronze | apk_static | [WifiChannelData.audit.yaml](../../oaa/wifi/WifiChannelData.audit.yaml) |
+| WifiChannel | Silver | apk_static + deep_trace | [WifiChannelData.audit.yaml](../../oaa/wifi/WifiChannelData.audit.yaml) |
 | AudioConfig | Silver | apk_static + cross_version | [AudioConfigData.audit.yaml](../../oaa/audio/AudioConfigData.audit.yaml) |
 | VideoConfig | Silver | apk_static + cross_version | [VideoConfigData.audit.yaml](../../oaa/video/VideoConfigData.audit.yaml) |
 
@@ -94,7 +97,7 @@ can_play_native_media_during_vr: false
 
 ### Channel Descriptors
 
-> Confidence: Silver [apk_static + cross_version] -- see [ChannelDescriptorData.audit.yaml](../../oaa/control/ChannelDescriptorData.audit.yaml)
+> Confidence: Gold [apk_deep_trace + apk_static + cross_version] -- see [ChannelDescriptorData.audit.yaml](../../oaa/control/ChannelDescriptorData.audit.yaml)
 
 Each `ChannelDescriptor` advertises one channel the HU supports:
 
@@ -153,7 +156,7 @@ The phone enforces minimum requirements. An HU MUST advertise:
 
 #### Video Channel (ch 3)
 
-> Confidence: Silver [apk_static + cross_version] -- see [AVChannelData.audit.yaml](../../oaa/av/AVChannelData.audit.yaml)
+> Confidence: Gold [apk_deep_trace + apk_static + cross_version] -- see [AVChannelData.audit.yaml](../../oaa/av/AVChannelData.audit.yaml)
 
 ```protobuf
 message AVChannel {
@@ -276,13 +279,15 @@ message SensorChannel {
 
 #### Input Channel (ch 1)
 
-> Confidence: Silver [apk_static + cross_version] -- see [InputChannelData.audit.yaml](../../oaa/input/InputChannelData.audit.yaml)
+> Confidence: Gold [apk_deep_trace + apk_static + cross_version] -- see [InputChannelConfigData.audit.yaml](../../oaa/input/InputChannelConfigData.audit.yaml)
 
 ```protobuf
-message InputChannel {
-    optional InputChannelConfig supported_keycodes = 1;
-    optional InputChannelConfig touch_screen_config = 2;
-    optional InputChannelConfig touch_pad_config = 3;
+message InputChannelConfig {
+    repeated int32 supported_keycodes = 1;
+    repeated TouchScreenConfig touch_screen_configs = 2;
+    repeated TouchPadConfig touchpad_configs = 3;
+    repeated HapticFeedbackType.Enum supported_haptic_types = 4;
+    optional uint32 display_id = 5;
 }
 ```
 
@@ -303,7 +308,7 @@ message BluetoothChannel {
 
 #### WiFi Channel (ch 14)
 
-> Confidence: Bronze [apk_static] -- see [WifiChannelData.audit.yaml](../../oaa/wifi/WifiChannelData.audit.yaml)
+> Confidence: Silver [apk_static + deep_trace] -- see [WifiChannelData.audit.yaml](../../oaa/wifi/WifiChannelData.audit.yaml)
 
 ```protobuf
 message WifiChannel {
@@ -393,7 +398,7 @@ At the end of this phase:
 - `oaa/control/ChannelDescriptorData.proto`
 - `oaa/av/AVChannelData.proto`, `oaa/av/AVInputChannelData.proto`
 - `oaa/sensor/SensorChannelData.proto`, `oaa/sensor/SensorTypeEnum.proto`
-- `oaa/input/InputChannelData.proto`
+- `oaa/input/InputChannelConfigData.proto`
 - `oaa/bluetooth/BluetoothChannelData.proto`
 - [`phone-side-debug.md`](../phone-side-debug.md) -- Pi-Side Correlation section
 - [`protocol-reference.md`](../protocol-reference.md) -- full proto field catalog

@@ -6,6 +6,9 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | PhoneStatusUpdate | **Gold** | apk_deep_trace (2026-03-06) | [PhoneStatusMessage.audit.yaml](../../oaa/phone/PhoneStatusMessage.audit.yaml) |
@@ -28,7 +31,7 @@ The channel has 3 active proto files (PhoneStatusMessage, PhoneStatusInputMessag
 
 ## Message Catalog
 
-> Confidence: Silver [apk_static, cross_version] -- all messages Silver except PhoneStatusChannel (Unverified, empty config message)
+> Evidence: apk_static, cross_version. PhoneStatusChannel is an empty config message
 
 | MsgID | Message | Direction | Purpose |
 |-------|---------|-----------|---------|
@@ -112,7 +115,7 @@ The phone drives all state transitions. PhoneStatusUpdate with an empty `calls` 
 
 ## PhoneStatusInput and Instrument Cluster Connection
 
-> Confidence: Silver [apk_static, cross_version] -- PhoneStatusInput is Silver; shared enum is structurally confirmed
+> Evidence: apk_static, cross_version. The shared enum is structurally confirmed
 
 PhoneStatusInput carries d-pad navigation events using the same 0-7 enum values as InstrumentClusterAction on the navigation channel:
 

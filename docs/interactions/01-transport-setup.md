@@ -2,13 +2,16 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | WifiStartResponse | Silver | apk_static + cross_version | [WifiStartResponseMessage.audit.yaml](../../oaa/wifi/WifiStartResponseMessage.audit.yaml) |
 | WifiInfoRequest | Bronze | apk_static | [WifiInfoRequestMessage.audit.yaml](../../oaa/wifi/WifiInfoRequestMessage.audit.yaml) |
 | WifiInfoResponse | Silver | apk_static + cross_version | [WifiInfoResponseMessage.audit.yaml](../../oaa/wifi/WifiInfoResponseMessage.audit.yaml) |
 | WifiSecurityRequest | Unverified | -- | -- |
-| WifiSecurityResponse | Gold | wire capture | [WifiSecurityResponseMessage.audit.yaml](../../oaa/wifi/WifiSecurityResponseMessage.audit.yaml) |
+| WifiSecurityResponse | Silver | apk_deep_trace + dhu_observation + wire capture | [WifiSecurityResponseMessage.audit.yaml](../../oaa/wifi/WifiSecurityResponseMessage.audit.yaml) |
 | WifiConnectStatus | Silver | apk_static + cross_version | [WifiConnectStatusMessage.audit.yaml](../../oaa/wifi/WifiConnectStatusMessage.audit.yaml) |
 | WifiStartRequest | Unverified | -- | -- |
 
@@ -29,7 +32,7 @@ The wireless path is thoroughly documented in [`wireless-bluetooth-setup.md`](..
 
 > Confidence: Bronze [apk_static] -- see [WifiInfoRequestMessage.audit.yaml](../../oaa/wifi/WifiInfoRequestMessage.audit.yaml)
 >
-> Lowest tier in this section: Bronze (WifiInfoRequest has only apk_static evidence; other messages are Silver)
+> WifiInfoRequest is the least supported message in this section, with only apk_static evidence.
 
 ```
 Phone                              Head Unit

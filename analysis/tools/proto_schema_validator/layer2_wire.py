@@ -12,7 +12,7 @@ from analysis.tools.proto_schema_validator.models import (
     Severity,
     WireIssue,
 )
-from analysis.tools.proto_stream_validator.decode import decode_payload
+from analysis.tools.proto_stream_validator.decode import decode_with_unknowns
 from analysis.tools.proto_stream_validator.descriptors import DescriptorBundle
 from analysis.tools.proto_stream_validator.io import load_capture_jsonl
 from analysis.tools.proto_stream_validator.message_map import resolve_message_type
@@ -72,7 +72,7 @@ def run_layer2(
 
     # Track field coverage: message_type -> set of field numbers seen in wire
     field_coverage: dict[str, set[int]] = defaultdict(set)
-    # Track unknown fields: message_type -> Counter of field numbers
+    # Track unknown fields: message_type -> Counter of dotted field paths
     unknown_fields: dict[str, Counter] = defaultdict(Counter)
     # Track parse failures per message type
     parse_failures: dict[str, int] = Counter()
@@ -93,7 +93,7 @@ def run_layer2(
 
         try:
             payload = bytes.fromhex(frame.payload_hex)
-            decode_payload(bundle, msg_type, payload)
+            _, unknown = decode_with_unknowns(bundle, msg_type, payload)
         except ValueError:
             stats["failed"] += 1
             parse_failures[msg_type] += 1
@@ -106,15 +106,12 @@ def run_layer2(
             descriptor = bundle.pool.FindMessageTypeByName(msg_type)
             known_fields_cache[msg_type] = {fd.number for fd in descriptor.fields}
 
-        known_nums = known_fields_cache[msg_type]
-
         # Extract field numbers from raw wire data
         wire_nums = _extract_wire_field_numbers(payload)
         field_coverage[msg_type].update(wire_nums)
 
-        # Check for unknown fields (in wire but not in schema)
-        for fn in wire_nums - known_nums:
-            unknown_fields[msg_type][fn] += 1
+        # Unknown fields at any depth (in wire but not in schema)
+        unknown_fields[msg_type].update(unknown)
 
     # Generate issues from parse failures
     for msg_type, count in parse_failures.items():
@@ -129,13 +126,13 @@ def run_layer2(
     # Generate issues from unknown fields
     for msg_type, field_counts in sorted(unknown_fields.items()):
         short_name = msg_type.rsplit(".", 1)[-1]
-        for field_num, count in sorted(field_counts.items()):
+        for path, count in sorted(field_counts.items()):
             issues.append(WireIssue(
                 proto_message=short_name,
                 kind=IssueKind.UNKNOWN_WIRE_FIELD,
                 severity=Severity.WARNING,
-                field_number=field_num,
-                detail=f"unknown field {field_num} seen {count} times in wire data "
+                field_number=int(path) if path.isdigit() else None,
+                detail=f"unknown field {path} seen {count} times in wire data "
                        f"(not in our schema for {msg_type})",
             ))
 

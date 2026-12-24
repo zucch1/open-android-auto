@@ -6,13 +6,16 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | VideoFocusRequest | **Gold** | deep_trace, handler_verified | [VideoFocusRequestMessage.audit.yaml](../../oaa/video/VideoFocusRequestMessage.audit.yaml) |
 | VideoFocusIndication | **Gold** | deep_trace, handler_verified | [VideoFocusIndicationMessage.audit.yaml](../../oaa/video/VideoFocusIndicationMessage.audit.yaml) |
 | UpdateUiConfigRequest | **Gold** | deep_trace, handler_verified | [UpdateUiConfigRequestMessage.audit.yaml](../../oaa/video/UpdateUiConfigRequestMessage.audit.yaml) |
 | UiConfigRequest | Bronze | one legacy deep trace; no qualifying primary `.java` anchor or exact cross-version entry | [UiConfigRequestMessage.audit.yaml](../../oaa/video/UiConfigRequestMessage.audit.yaml) |
-| UpdateHuUiConfigResponse | **Gold** | deep_trace, handler_verified | -- |
+| UpdateHuUiConfigResponse | **Unverified** | deep_trace, handler_verified | -- |
 | IntegratedOverlayStartNotification | **Gold** | deep_trace, handler_verified | [IntegratedOverlayStartNotification.audit.yaml](../../oaa/video/IntegratedOverlayStartNotification.audit.yaml) |
 | IntegratedOverlayStopNotification | Bronze | 17.3 receive/callback trace; no reproducible cross-version entry | [IntegratedOverlayStopNotification.audit.yaml](../../oaa/video/IntegratedOverlayStopNotification.audit.yaml) |
 | ~~VideoFocusNotification~~ | **Retracted** | Actually IntegratedOverlayStartNotification (0x800E) | -- |
@@ -24,12 +27,12 @@
 | CriticalUiNotification | Bronze | 17.3 apk_deep_trace; runtime-unverified | [CriticalUiNotification.audit.yaml](../../oaa/video/CriticalUiNotification.audit.yaml) |
 | VideoConfig | Silver | apk_static, cross_version, wire_capture | [VideoConfigData.audit.yaml](../../oaa/video/VideoConfigData.audit.yaml) |
 | AdditionalVideoConfig | Silver | apk_static, cross_version | [AdditionalVideoConfigData.audit.yaml](../../oaa/video/AdditionalVideoConfigData.audit.yaml) |
-| VideoFocusMode (enum) | **Gold** | deep_trace, handler_verified | -- |
-| VideoFocusReason (enum) | **Gold** | deep_trace, handler_verified | -- |
-| VideoResolution (enum) | **Gold** | deep_trace (full rewrite from aasdk) | -- |
-| VideoFPS (enum) | **Gold** | deep_trace | -- |
-| DisplayType (enum) | **Gold** | deep_trace | -- |
-| ThemingTokensStatus (enum) | **Gold** | deep_trace | -- |
+| VideoFocusMode (enum) | **Unverified** | deep_trace, handler_verified | -- |
+| VideoFocusReason (enum) | **Unverified** | deep_trace, handler_verified | -- |
+| VideoResolution (enum) | **Unverified** | deep_trace (full rewrite from aasdk) | -- |
+| VideoFPS (enum) | **Unverified** | deep_trace | -- |
+| DisplayType (enum) | **Unverified** | deep_trace | -- |
+| ThemingTokensStatus (enum) | **Unverified** | deep_trace | -- |
 | AVChannelSetupRequest | Silver | apk_static, cross_version | [AVChannelSetupRequestMessage.audit.yaml](../../oaa/av/AVChannelSetupRequestMessage.audit.yaml) |
 | AVChannelSetupResponse | Silver | apk_static, cross_version | [AVChannelSetupResponseMessage.audit.yaml](../../oaa/av/AVChannelSetupResponseMessage.audit.yaml) |
 | AVChannelStartIndication | Silver | apk_static, cross_version | [AVChannelStartIndicationMessage.audit.yaml](../../oaa/av/AVChannelStartIndicationMessage.audit.yaml) |
@@ -39,8 +42,8 @@
 
 ## Overview
 
-> Confidence: Mixed -- established messages with qualifying primary and exact
-> cross-version anchors are Gold; 17.3-only static claims remain Bronze.
+> Evidence: varies by message. Established messages have primary handler and exact
+> cross-version anchors. 17.3-only claims rest on static analysis.
 
 The video channel carries the **projected display** from the phone to the head unit. The phone renders its entire Android Auto UI (Coolwalk layout, maps, media cards, assistant) into a video surface, encodes it as H.264 (or VP9/AV1/H.265), and streams the compressed frames to the HU over channel 3. The HU decodes and displays them.
 
@@ -75,9 +78,9 @@ The video channel is an **AV channel** (handler `ied.java` extends `icv.java` AV
 | 0x800F | IntegratedOverlayStopNotification | HU -> Phone | OverlayStop notification; empty payload | Bronze |
 | 0x8010 | Reserved | unknown | Name, payload, and direction unknown; deferred | deferred |
 | 0x8011 | UiConfigRequest | Phone -> HU | Send theming tokens (Material Design key-value pairs) | Bronze |
-| 0x8012 | UpdateHuUiConfigResponse | HU -> Phone | Accept/reject theming tokens | **Gold** |
-| 0x8013 | MediaStats | HU -> Phone | Playback statistics (15 fields) | Silver |
-| 0x8014 | MediaOptions | Phone -> HU | Exact 13-field wire envelope; field semantics unresolved | Bronze |
+| 0x8012 | UpdateHuUiConfigResponse | HU -> Phone | Accept/reject theming tokens | **Unverified** |
+| 0x8013 | AVChannelMediaStats | HU -> Phone | Playback statistics (15 fields) | Silver |
+| 0x8014 | AVChannelMediaOptions | Phone -> HU | Exact 13-field wire envelope; field semantics unresolved | Bronze |
 | 0x8015 | CriticalUiNotification | Phone -> HU | Critical-UI-focus enum field 1; no response implied | Bronze |
 
 ### MediaOptions wire envelope (0x8014)
@@ -105,7 +108,7 @@ or gating interpretations from the historical 16.2 report.
 
 ### Inherited AV Messages (icv.java -- +1 offset via vdp.m36513at)
 
-> Confidence: Silver+ [apk_static, cross_version]
+> Evidence: apk_static, cross_version
 
 These shared AV messages are documented in detail in [04-channel-lifecycle.md](../interactions/04-channel-lifecycle.md). Summary for video context:
 
@@ -113,13 +116,13 @@ These shared AV messages are documented in detail in [04-channel-lifecycle.md](.
 |--------|---------|-----------|---------|:---:|
 | 0x8000 | AVChannelSetupRequest | Phone -> HU | Select video codec configuration | Silver |
 | 0x8001 | AVChannelStartIndication | Phone -> HU | Video stream begins | Silver |
-| 0x8002 | AVChannelStopIndication | Phone -> HU | Video stream stops | Silver |
+| 0x8002 | AVChannelStopIndication | Phone -> HU | Video stream stops | Unverified |
 | 0x8003 | AVChannelSetupResponse | HU -> Phone | Accept/reject, set max_unacked | Silver |
 | 0x8004 | AVMediaAckIndication | HU -> Phone | Flow control acknowledgment | Silver |
 
 ### Config Messages (Service Discovery)
 
-> Confidence: Silver+ [apk_static, cross_version, wire_capture]
+> Evidence: apk_static, cross_version, wire_capture
 
 | Message | Purpose | Confidence |
 |---------|---------|:---:|
@@ -131,11 +134,11 @@ These shared AV messages are documented in detail in [04-channel-lifecycle.md](.
 
 ## Video Focus -- State Machine
 
-> Confidence: Gold [deep_trace, handler_verified] -- VideoFocusMode and VideoFocusReason enums fully verified
+> Evidence: deep_trace, handler_verified -- VideoFocusMode and VideoFocusReason enums fully verified
 
 Video focus determines who controls the display surface: the phone's projected AA UI or the HU's native interface. The phone is the **initiator** of focus transitions (via VideoFocusRequest), and the HU **responds** with the resulting state (via VideoFocusIndication).
 
-### VideoFocusMode (wcq, 16.2) -- Gold
+### VideoFocusMode (wcq, 16.2)
 
 | Value | Name | Semantics |
 |:---:|------|-----------|
@@ -147,7 +150,7 @@ Video focus determines who controls the display surface: the phone's projected A
 
 > **Note:** PROJECTED_NO_INPUT_FOCUS (4) is stripped to PROJECTED (1) for video focus transitions in `ied.java` -- input focus is tracked separately. The phone renders identically for both; the distinction only affects whether touch/key events are forwarded.
 
-### VideoFocusReason (wcs, 16.2) -- Gold
+### VideoFocusReason (wcs, 16.2)
 
 | Value | Name | Semantics |
 |:---:|------|-----------|
@@ -222,7 +225,7 @@ The HU can send a VideoFocusIndication with `unrequested = true` when its focus 
 
 ## UI Configuration
 
-> Confidence: Start notification Gold; stop notification Bronze.
+> Evidence: handler trace for the start notification, 17.3 callback trace for the stop notification.
 
 The video channel carries two distinct UI configuration mechanisms. They share similar names but serve different purposes:
 
@@ -298,7 +301,7 @@ If field 1 is missing, the phone returns `PROTOCOL_WRONG_MESSAGE` / `INVALID_UI_
 
 ## Integrated Overlay Notifications
 
-> Confidence: Gold [deep_trace, handler_verified]
+> Evidence: deep_trace, handler_verified
 
 Integrated overlays are phone-rendered UI layers displayed on top of the HU's native content. The HU notifies the phone when overlay sessions start and stop.
 
@@ -336,7 +339,7 @@ dismissal.
 
 ## Video Codec Negotiation
 
-> Confidence: Gold [deep_trace, 16.2 codec enum fully verified]
+> Evidence: deep_trace, 16.2 codec enum fully verified
 
 ### Supported Codecs -- MediaCodecType Enum
 
@@ -366,7 +369,7 @@ The HU declares ONE codec per video channel in the SDP via `VideoConfig.codec` (
 
 ## SDP Configuration
 
-> Confidence: Silver-Gold [apk_static, cross_version, wire_capture; sub-messages Gold]
+> Evidence: apk_static, cross_version, wire_capture
 
 The HU advertises video capabilities in the ServiceDiscoveryResponse via one or more `VideoConfig` entries (one per display).
 
@@ -395,7 +398,7 @@ It retains fields 1-6 and 8-11 but no longer declares viewing distance at field
 7. The canonical proto keeps that optional field so older 16.x configurations
 remain decodable.
 
-### VideoResolution Enum (wco, 16.2) -- Gold (Full Rewrite)
+### VideoResolution Enum (wco, 16.2) -- Full Rewrite
 
 **WARNING:** Values 5-9 were completely wrong in aasdk-era definitions. The old names have been corrected.
 
@@ -414,7 +417,7 @@ remain decodable.
 
 Landscape resolutions (values 1-5) have width > height. Portrait resolutions (values 6-9) have height > width. The phone uses these to determine screen orientation and layout (see [coolwalk-layout.md](coolwalk-layout.md)).
 
-### VideoFPS Enum (vdp, 16.2) -- Gold
+### VideoFPS Enum (vdp, 16.2)
 
 | Value | Name | Frame Rate |
 |:---:|------|-----------|
@@ -422,7 +425,7 @@ Landscape resolutions (values 1-5) have width > height. Portrait resolutions (va
 | 1 | _60 | 60 FPS |
 | 2 | _30 | 30 FPS |
 
-### AdditionalVideoConfig (wcb, 16.2) -- Silver
+### AdditionalVideoConfig (wcb, 16.2)
 
 Extended configuration for display insets, theming, HU-provided UI features, and resize behavior. Used both in `VideoConfig` field 11 (initial SDP setup) and as the payload of `UpdateUiConfigRequest` (runtime updates). Phone-side consumers in 17.1 and 17.3 prove that fields 1-3 are Rect-style insets; the older “minimum/maximum/preferred resolution” labels were incorrect. In 17.3, field 5 is consumed only when the HU-requested GAL version is at least 4.3.
 
@@ -488,7 +491,7 @@ either branch. The reference capture in
 | 1 | ACTION_RESIZE_TO_SMALLER |
 | 2 | ACTION_RESIZE_TO_LARGER |
 
-### VideoMargins (xhg, 16.1 / xhg, 16.2) -- Silver
+### VideoMargins (xhg, 16.1 / xhg, 16.2)
 
 Legacy margin format (SDP-level). Distinct from `VideoMarginConfig`/`VideoInsets` in `AdditionalVideoConfig`.
 
@@ -498,7 +501,7 @@ Legacy margin format (SDP-level). Distinct from `VideoMarginConfig`/`VideoInsets
 | 2 | int32 | Bottom margin |
 | 3 | int32 | Side margin (left and right) |
 
-### DisplayType Enum (vws, 16.2) -- Gold
+### DisplayType Enum (vws, 16.2)
 
 Each video channel is associated with a display type. Multiple displays means multiple video channels.
 
@@ -542,7 +545,7 @@ The DPI advertised in `VideoConfig` field 5 directly controls the phone's Coolwa
 
 ## Implementation Guide
 
-> Confidence: Gold -- combines deep-trace verified messages with established AV setup patterns
+> Evidence: combines deep-trace verified messages with established AV setup patterns
 
 ### Video Channel Setup Sequence
 
@@ -696,7 +699,7 @@ and phone-signal features and cannot advertise the cluster-turn-card flag.
 - [AVMediaAckIndicationMessage.proto](../../oaa/av/AVMediaAckIndicationMessage.proto)
 - [AVChannelMediaOptionsMessage.proto](../../oaa/av/AVChannelMediaOptionsMessage.proto)
 - [AVChannelMessageIdsEnum.proto](../../oaa/av/AVChannelMessageIdsEnum.proto)
-- [UiConfigMessages.proto](../../oaa/av/UiConfigMessages.proto) (Silver -- legacy definitions, canonical versions in oaa/video/)
+- [UiConfigMessages.proto](../../oaa/av/UiConfigMessages.proto) (legacy definitions, canonical versions in oaa/video/)
 
 ### APK Source References (17.3 accepted matrix)
 - `jdc.java` -- direct phone receive/send branches for focus, UI config, overlays, and theming response

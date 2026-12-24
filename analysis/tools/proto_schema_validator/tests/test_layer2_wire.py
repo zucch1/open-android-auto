@@ -27,3 +27,14 @@ def test_layer2_uses_service_and_validates_empty_and_wrapped_payloads(tmp_path):
     assert {i.proto_message for i in issues if i.kind == IssueKind.PARSE_FAILURE} == {
         "PingRequest", "VehicleEnergyForecastMessage",
     }
+
+
+def test_layer2_reports_nested_unknown_fields(tmp_path):
+    """The capture advertises a touch screen carrying an unlisted field 4."""
+    bundle = build_descriptor_bundle(Path.cwd(), tmp_path)
+    capture = Path("analysis/captures/non_media/general.converted.jsonl")
+    issues, _ = run_layer2(bundle, capture)
+    details = [i.detail for i in issues if i.kind == IssueKind.UNKNOWN_WIRE_FIELD]
+    assert [d.split(" seen")[0] for d in details] == [
+        "unknown field 16", "unknown field channels.input_channel.touch_screen_configs.4",
+    ]

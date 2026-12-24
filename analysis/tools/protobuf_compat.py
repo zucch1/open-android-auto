@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Iterable
 
 try:
     from google.protobuf import message_factory
@@ -24,3 +24,12 @@ def message_class_for_descriptor(descriptor: object) -> type[Any]:
 
     factory = message_factory.MessageFactory()  # type: ignore[union-attr]
     return factory.GetPrototype(descriptor)
+
+
+def unknown_field_set(msg: Any) -> Iterable[Any]:
+    """Return a message's own unknown fields on modern and 4.21 runtimes."""
+    try:
+        from google.protobuf.unknown_fields import UnknownFieldSet
+    except ImportError:
+        return msg.UnknownFields()
+    return UnknownFieldSet(msg)

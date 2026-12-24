@@ -6,18 +6,21 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
-| MediaPlaybackStatus | **Gold** | apk_deep_trace (2026-03-06) | [MediaPlaybackStatusMessage.audit.yaml](../../oaa/media/MediaPlaybackStatusMessage.audit.yaml) |
-| MediaPlaybackStatusEvent | **Gold** | apk_deep_trace (2026-03-06) — NEW | [MediaPlaybackStatusEventMessage.audit.yaml](../../oaa/media/MediaPlaybackStatusEventMessage.audit.yaml) |
+| MediaPlaybackStatus | **Silver** | apk_deep_trace (2026-03-06) | [MediaPlaybackStatusMessage.audit.yaml](../../oaa/media/MediaPlaybackStatusMessage.audit.yaml) |
+| MediaPlaybackStatusEvent | **Silver** | apk_deep_trace (2026-03-06) — NEW | [MediaPlaybackStatusEventMessage.audit.yaml](../../oaa/media/MediaPlaybackStatusEventMessage.audit.yaml) |
 | ~~MediaPlaybackCommand~~ | **Retracted** | class vuy misidentified — 0x8002 exists as MediaPlaybackStatusEvent (vxo) | [MediaPlaybackCommandMessage.audit.yaml](../../oaa/media/MediaPlaybackCommandMessage.audit.yaml) |
-| MediaPlaybackMetadata | **Gold** | apk_deep_trace (2026-03-06) — CORRECTED fields 5-7 | [MediaPlaybackMetadataMessage.audit.yaml](../../oaa/media/MediaPlaybackMetadataMessage.audit.yaml) |
-| MediaEventIdWrapper | Silver | apk_static + cross_version | [MediaPlaybackStatusMessage.audit.yaml](../../oaa/media/MediaPlaybackStatusMessage.audit.yaml) |
-| MediaStatusList | Silver | apk_static + cross_version | [MediaStatusListData.audit.yaml](../../oaa/media/MediaStatusListData.audit.yaml) |
-| MediaTrackIdentifier | Silver | apk_static + cross_version | [MediaTrackIdentifierData.audit.yaml](../../oaa/media/MediaTrackIdentifierData.audit.yaml) |
+| MediaPlaybackMetadata | **Silver** | apk_deep_trace (2026-03-06) — CORRECTED fields 5-7 | [MediaPlaybackMetadataMessage.audit.yaml](../../oaa/media/MediaPlaybackMetadataMessage.audit.yaml) |
+| ~~MediaEventIdWrapper~~ | **Retracted** | phone-internal MediaBrowserService structure, not a wire message | [MediaPlaybackStatusMessage.audit.yaml](../../oaa/media/MediaPlaybackStatusMessage.audit.yaml) |
+| ~~MediaStatusList~~ | **Retracted** | invented name, both mapped classes were other messages | [MediaStatusListData.audit.yaml](../../oaa/media/MediaStatusListData.audit.yaml) |
+| ~~MediaTrackIdentifier~~ | **Retracted** | phone-internal MediaBrowserService queue structure, not a wire message | [MediaTrackIdentifierData.audit.yaml](../../oaa/media/MediaTrackIdentifierData.audit.yaml) |
 | CarLocalMediaPlaybackStatus | **Gold** | deep trace + cross-version + 17.3 endpoint trace | [CarLocalMediaPlaybackStatusMessage.audit.yaml](../../oaa/media/CarLocalMediaPlaybackStatusMessage.audit.yaml) |
-| CarLocalMediaPlaybackMetadata | **Gold** | apk_deep_trace + cross_version | [CarLocalMediaPlaybackMetadataMessage.audit.yaml](../../oaa/media/CarLocalMediaPlaybackMetadataMessage.audit.yaml) |
-| CarLocalMediaPlaybackRequest | **Gold** | apk_deep_trace + cross_version | [CarLocalMediaPlaybackRequestMessage.audit.yaml](../../oaa/media/CarLocalMediaPlaybackRequestMessage.audit.yaml) |
+| CarLocalMediaPlaybackMetadata | **Silver** | apk_deep_trace + cross_version | [CarLocalMediaPlaybackMetadataMessage.audit.yaml](../../oaa/media/CarLocalMediaPlaybackMetadataMessage.audit.yaml) |
+| CarLocalMediaPlaybackRequest | **Silver** | apk_deep_trace + cross_version | [CarLocalMediaPlaybackRequestMessage.audit.yaml](../../oaa/media/CarLocalMediaPlaybackRequestMessage.audit.yaml) |
 | CarLocalMediaPlaybackEnum | Retracted | superseded tombstone | [CarLocalMediaPlaybackEnum.audit.yaml](../../oaa/media/CarLocalMediaPlaybackEnum.audit.yaml) |
 | MediaInfoChannel | Unverified | -- | -- |
 | BufferedMediaSinkMessage | Bronze | 17.3 apk_deep_trace; runtime-unverified | [BufferedMediaSinkMessage.audit.yaml](../../oaa/media/BufferedMediaSinkMessage.audit.yaml) |
@@ -26,7 +29,7 @@
 
 ## Overview
 
-> Confidence: Gold [apk_deep_trace, 2026-03-06] -- core messages verified end-to-end via proto-verification pipeline
+> Evidence: apk_deep_trace, 2026-03-06 -- core messages verified end-to-end via proto-verification pipeline
 
 Android Auto carries media information across several channel types. Two are commonly confused:
 
@@ -45,15 +48,15 @@ Android Auto carries media information across several channel types. Two are com
 
 ### Media Info Channel (CAR.GAL.INST, GAL Type 11)
 
-> Confidence: Gold [apk_deep_trace, 2026-03-06]
+> Evidence: apk_deep_trace, 2026-03-06
 > Handler: iai.java (channel endpoint), hvx.java (service implementation)
 > AIDL: com.google.android.gms.car.ICarMediaPlaybackStatus
 
 | Msg ID | Message | Direction | Purpose | Confidence |
 |--------|---------|-----------|---------|:---:|
-| 0x8001 | MediaPlaybackStatus | Phone -> HU | Current playback state, source app, position, shuffle/repeat | **Gold** |
-| 0x8002 | MediaPlaybackStatusEvent | HU -> Phone | Input action from HU (instrument cluster interaction) | **Gold** |
-| 0x8003 | MediaPlaybackMetadata | Phone -> HU | Track title, artist, album, album art | **Gold** |
+| 0x8001 | MediaPlaybackStatus | Phone -> HU | Current playback state, source app, position, shuffle/repeat | **Silver** |
+| 0x8002 | MediaPlaybackStatusEvent | HU -> Phone | Input action from HU (instrument cluster interaction) | **Silver** |
+| 0x8003 | MediaPlaybackMetadata | Phone -> HU | Track title, artist, album, album art | **Silver** |
 
 > **CORRECTED (2026-03-06):** The previous retraction of 0x8002 was partially wrong. The APK class `vuy` was correctly retracted (it is ActionTakenNotification on the video channel). However, msg ID 0x8002 DOES exist on the CAR.GAL.INST channel — it uses a different proto class `vxo` (MediaPlaybackStatusEvent), received by `iai.mo18864a()` and dispatched to `ICarMediaPlaybackStatusEventListener`. This is an HU-to-phone input action, not a playback command.
 >
@@ -80,7 +83,7 @@ Invalid msg IDs are logged: `"Received message with invalid type header: %d ch:%
 
 ```protobuf
 // APK class: vyc (v16.2)
-// confidence: gold [apk_deep_trace, 2026-03-06]
+// confidence: silver [apk_deep_trace, 2026-03-06]
 message MediaPlaybackStatus {
     optional PlaybackState playback_state = 1;  // UNKNOWN(0), STOPPED(1), PLAYING(2), PAUSED(3), ERROR(4)
     optional string source_app = 2;             // e.g. "YouTube Music", "Spotify"
@@ -107,7 +110,7 @@ The `PlaybackState` enum maps to Android `PlaybackStateCompat` constants:
 
 ```protobuf
 // APK class: vxo (v16.2)
-// confidence: gold [apk_deep_trace, 2026-03-06]
+// confidence: silver [apk_deep_trace, 2026-03-06]
 message MediaPlaybackStatusEvent {
     required MediaPlaybackStatusEventType event_type = 1;
 }
@@ -121,7 +124,7 @@ The enum values are not yet fully mapped (enum verifier index 17, `vve.f73609r`)
 
 ```protobuf
 // APK class: vyb (v16.2)
-// confidence: gold [apk_deep_trace, 2026-03-06]
+// confidence: silver [apk_deep_trace, 2026-03-06]
 // CORRECTED: fields 5-7 fixed, syntax changed to proto2
 message MediaPlaybackMetadata {
     optional string title = 1;
@@ -146,24 +149,19 @@ Note: msg ID 0x8002 on the media-info channel does exist as `MediaPlaybackStatus
 
 ### Supporting Messages
 
-> Confidence: Silver [apk_static, cross_version]
-
 | Message | Purpose | Confidence |
 |---------|---------|:---:|
-| MediaEventIdWrapper | Event ID tracking -- contains a sub-message at field 13 (high field number suggests later addition) | Silver |
-| MediaEventId | Placeholder sub-message for MediaEventIdWrapper | Silver |
-| MediaStatusList | Repeated list of MediaStatusEntry items | Silver |
-| MediaStatusEntry | Placeholder sub-message for list entries | Silver |
-| MediaTrackIdentifier | Track identification with 3 message-type sub-fields (track_id, track_source, track_metadata) | Silver |
 | MediaInfoChannel | Empty service discovery marker (same pattern as AudioFocusChannel) | Unverified |
 
-MediaEventIdWrapper, MediaStatusList, and MediaTrackIdentifier are structurally verified (field numbers and types confirmed across 3 APK versions) but their sub-message contents are placeholder -- the internal structure of MediaEventId, MediaStatusEntry, and MediaTrackField is not yet decoded.
+`MediaEventIdWrapper`, `MediaEventId`, `MediaStatusList`, `MediaStatusEntry` and
+`MediaTrackIdentifier` were retracted on 2026-03-06. None is a wire message, so a
+head unit should not implement them.
 
 ---
 
 ## State Machine
 
-> Confidence: Gold [apk_deep_trace, 2026-03-06]
+> Evidence: apk_deep_trace, 2026-03-06
 
 ### Phone-Sourced Media Flow
 
@@ -204,7 +202,7 @@ The MediaPlaybackStatusEvent (0x8002) is a separate mechanism for instrument clu
 
 ## Phone-Side Context
 
-> Confidence: Silver [apk_static, cross_version] -- mapping verified via APK analysis (qbw.java, AIDL interface prz.java)
+> Evidence: apk_static, cross_version -- mapping verified via APK analysis (qbw.java, AIDL interface prz.java)
 
 Android Auto's media channel bridges the phone's `MediaBrowserService` / `MediaSession` framework to the wire protocol:
 
@@ -345,7 +343,6 @@ do not establish production enablement.
 
 > **Gotcha:** Media playback control (pause, play, skip) goes through the **input channel (ch 1)** as Android KeyEvent button presses. Your SDP must advertise media keycodes (85, 86, 87, 88, 126, 127) in `supported_keycodes` for the phone to accept them. The 0x8002 MediaPlaybackStatusEvent is for instrument cluster input actions, not general playback control.
 
-> **Gotcha:** `MediaEventIdWrapper` and `MediaTrackIdentifier` are structurally verified (Silver) but their sub-message content is not decoded. `MediaEventIdWrapper` uses field number 13 (unusually high, suggesting it was added later). `MediaTrackIdentifier` has 3 message-type fields whose internal structure is placeholder. Do not assume these sub-messages are empty at runtime -- they contain data, but we cannot yet describe its layout.
 
 > **Gotcha:** The AA 16.1 handler was characterized historically as discard-only,
 > but that statement is not valid for 17.3. The 17.3 phone has a bounded incoming
@@ -361,8 +358,8 @@ do not establish production enablement.
 - [MediaPlaybackStatusEventMessage.proto](../../oaa/media/MediaPlaybackStatusEventMessage.proto) **(NEW — 2026-03-06)**
 - [MediaPlaybackCommandMessage.proto](../../oaa/media/MediaPlaybackCommandMessage.proto) **(RETRACTED — tombstone only)**
 - [MediaPlaybackMetadataMessage.proto](../../oaa/media/MediaPlaybackMetadataMessage.proto) **(CORRECTED — 2026-03-06)**
-- [MediaStatusListData.proto](../../oaa/media/MediaStatusListData.proto)
-- [MediaTrackIdentifierData.proto](../../oaa/media/MediaTrackIdentifierData.proto)
+- [MediaStatusListData.proto](../../oaa/media/MediaStatusListData.proto) (retracted)
+- [MediaTrackIdentifierData.proto](../../oaa/media/MediaTrackIdentifierData.proto) (retracted)
 - [MediaChannelData.proto](../../oaa/media/MediaChannelData.proto)
 - [CarLocalMediaPlaybackStatusMessage.proto](../../oaa/media/CarLocalMediaPlaybackStatusMessage.proto)
 - [CarLocalMediaPlaybackMetadataMessage.proto](../../oaa/media/CarLocalMediaPlaybackMetadataMessage.proto)

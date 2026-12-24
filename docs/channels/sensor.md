@@ -6,32 +6,35 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
-| SensorRequest | **Gold** | deep_trace (ibi.java handler, wbh) | [SensorRequestMessage.audit.yaml](../../oaa/sensor/SensorRequestMessage.audit.yaml) |
-| SensorStartResponse | **Gold** | deep_trace (ibi.java, vyh status) | [SensorStartResponseMessage.audit.yaml](../../oaa/sensor/SensorStartResponseMessage.audit.yaml) |
-| SensorEventIndication | **Gold** | deep_trace (ibi.java + wbe zzq descriptor, 26 fields) | [SensorEventIndicationMessage.audit.yaml](../../oaa/sensor/SensorEventIndicationMessage.audit.yaml) |
-| SensorError | **Gold** | deep_trace (ibi.java, wbf + wbg enum) | [SensorErrorMessage.audit.yaml](../../oaa/sensor/SensorErrorMessage.audit.yaml) |
-| SensorType (enum) | **Gold** | deep_trace (wbl.java + ibi.java dispatch) | [SensorTypeEnum.audit.yaml](../../oaa/sensor/SensorTypeEnum.audit.yaml) |
-| SensorErrorStatus (enum) | **Gold** | deep_trace (wbg.java) | [SensorErrorStatusEnum.audit.yaml](../../oaa/sensor/SensorErrorStatusEnum.audit.yaml) |
-| Gear (enum) | **Gold** | deep_trace (vxb closed enum, 14 values) | [GearEnum.audit.yaml](../../oaa/sensor/GearEnum.audit.yaml) |
+| SensorRequest | **Silver** | deep_trace (ibi.java handler, wbh) | [SensorRequestMessage.audit.yaml](../../oaa/sensor/SensorRequestMessage.audit.yaml) |
+| SensorStartResponseMessage | **Silver** | deep_trace (ibi.java, vyh status) | [SensorStartResponseMessage.audit.yaml](../../oaa/sensor/SensorStartResponseMessage.audit.yaml) |
+| SensorEventIndication | **Silver** | deep_trace (ibi.java + wbe zzq descriptor, 26 fields) | [SensorEventIndicationMessage.audit.yaml](../../oaa/sensor/SensorEventIndicationMessage.audit.yaml) |
+| SensorError | **Silver** | deep_trace (ibi.java, wbf + wbg enum) | [SensorErrorMessage.audit.yaml](../../oaa/sensor/SensorErrorMessage.audit.yaml) |
+| SensorType (enum) | **Unverified** | deep_trace (wbl.java + ibi.java dispatch) | -- |
+| SensorErrorStatus (enum) | **Bronze** | deep_trace (wbg.java) | [SensorErrorStatusEnum.audit.yaml](../../oaa/sensor/SensorErrorStatusEnum.audit.yaml) |
+| Gear (enum) | **Unverified** | deep_trace (vxb closed enum, 14 values) | -- |
 | FuelType (enum) | Silver | apk_static + cross_version | [FuelTypeEnum.audit.yaml](../../oaa/sensor/FuelTypeEnum.audit.yaml) |
 | EVConnectorType (enum) | Silver | apk_static + cross_version | [EVConnectorTypeEnum.audit.yaml](../../oaa/sensor/EVConnectorTypeEnum.audit.yaml) |
-| DrivingStatus (enum) | Gold | bitmask flags, well-established | [DrivingStatusEnum.audit.yaml](../../oaa/sensor/DrivingStatusEnum.audit.yaml) |
-| HeadlightStatus (enum) | Silver | placeholder (0-3), no named APK class | [HeadlightStatusEnum.audit.yaml](../../oaa/sensor/HeadlightStatusEnum.audit.yaml) |
-| IndicatorStatus (enum) | Silver | placeholder (0-3), no named APK class | [IndicatorStatusEnum.audit.yaml](../../oaa/sensor/IndicatorStatusEnum.audit.yaml) |
-| All 26 sensor data sub-messages | **Gold** | deep_trace (16.2 DB + handler) | Individual .audit.yaml files in oaa/sensor/ |
-| SensorChannelConfig (SDP) | **Gold** | deep_trace (wbk, 4 fields) | [SensorChannelConfigData.audit.yaml](../../oaa/sensor/SensorChannelConfigData.audit.yaml) |
-| SensorTypeEntry (SDP) | **Gold** | deep_trace (wbj, 1 field) | [SensorChannelConfigData.audit.yaml](../../oaa/sensor/SensorChannelConfigData.audit.yaml) |
+| DrivingStatus (enum) | Unverified | bitmask flags, well-established | -- |
+| HeadlightStatus (enum) | Unverified | placeholder (0-3), no named APK class | -- |
+| IndicatorStatus (enum) | Unverified | placeholder (0-3), no named APK class | -- |
+| SensorChannelConfig (SDP) | **Silver** | deep_trace (wbk, 4 fields) | [SensorChannelConfigData.audit.yaml](../../oaa/sensor/SensorChannelConfigData.audit.yaml) |
+| SensorTypeEntry (SDP) | **Silver** | deep_trace (wbj, 1 field) | [SensorChannelConfigData.audit.yaml](../../oaa/sensor/SensorChannelConfigData.audit.yaml) |
 | ~~SensorStartRequest~~ | **Retracted** | Duplicate of SensorRequest with wrong field modifiers | [SensorStartRequestMessage.audit.yaml](../../oaa/sensor/SensorStartRequestMessage.audit.yaml) |
 
-**Totals:** 36 Gold, 1 retraction.
+The sensor data sub-messages have their own sidecars in `oaa/sensor/`, except
+`Diagnostics` (`oaa/common/`), which is Unverified.
 
 ---
 
 ## Overview
 
-> Confidence: Gold [deep_trace, 16.2 handler ibi.java fully traced]
+> Evidence: deep_trace, 16.2 handler ibi.java fully traced
 
 The sensor channel delivers vehicle and environmental data from the head unit to the phone. It carries everything Android Auto needs to know about the physical world: GPS position, vehicle speed, gear state, driving restrictions, ambient light, tire pressures, and more.
 
@@ -56,14 +59,14 @@ All 26 sensor types share the same wire protocol -- the sensor type is identifie
 
 ## Message Catalog
 
-> Confidence: Gold [deep_trace, 16.2 handler ibi.java constants verified]
+> Evidence: deep_trace, 16.2 handler ibi.java constants verified
 
 | Msg ID | Message | Direction | Purpose | Confidence |
 |--------|---------|-----------|---------|:---:|
-| 0x8001 | SensorRequest | Phone -> HU | Subscribe to a sensor at a given refresh interval | **Gold** |
-| 0x8002 | SensorStartResponse | HU -> Phone | Acknowledge sensor subscription (status) | **Gold** |
-| 0x8003 | SensorEventIndication | HU -> Phone | Deliver sensor data (one or more sensor types per message) | **Gold** |
-| 0x8004 | SensorError | HU -> Phone | Report sensor failure or unavailability | **Gold** |
+| 0x8001 | SensorRequest | Phone -> HU | Subscribe to a sensor at a given refresh interval | **Silver** |
+| 0x8002 | SensorStartResponseMessage | HU -> Phone | Acknowledge sensor subscription (status) | **Silver** |
+| 0x8003 | SensorEventIndication | HU -> Phone | Deliver sensor data (one or more sensor types per message) | **Silver** |
+| 0x8004 | SensorError | HU -> Phone | Report sensor failure or unavailability | **Silver** |
 
 ### SensorRequest (0x8001, Phone -> HU)
 
@@ -111,7 +114,7 @@ Sent by the HU when a sensor request fails or a previously-working sensor become
 
 ## SensorType Enum
 
-> Confidence: Gold [deep_trace, wbl.java + ibi.java handler dispatch, all 26 values confirmed]
+> Evidence: deep_trace, wbl.java + ibi.java handler dispatch, all 26 values confirmed
 
 | Value | Name | Data Proto | Key Fields | Category |
 |:---:|------|-----------|------------|----------|
@@ -146,7 +149,7 @@ Sent by the HU when a sensor request fails or a previously-working sensor become
 
 ## Sensor Data Sub-Messages
 
-All 26 sub-messages are Gold confidence (deep_trace, 16.2 DB verified). Grouped by functional category.
+All 26 sub-messages were traced in the 16.2 APK index. Tiers are in the sidecars in `oaa/sensor/`. Grouped by functional category.
 
 ### Location (Types 1, 2, 21)
 
@@ -283,7 +286,7 @@ Gear enum values (14 total):
 | 2 | enum IndicatorStatus | optional | Turn signal state (0-3) |
 | 3 | bool | optional | Hazard lights on |
 
-HeadlightStatus and IndicatorStatus are placeholder enums (Silver) with values 0-3 but no named constants in the APK. Fields 2 and 3 default to 1 in the APK, which may mean default=ON.
+HeadlightStatus and IndicatorStatus are placeholder enums with values 0-3 but no named constants in the APK. Fields 2 and 3 default to 1 in the APK, which may mean default=ON.
 
 **TirePressure** (type 18, `wbw`):
 
@@ -382,7 +385,7 @@ DrivingStatus is a bitmask, not a single enum value. Flags are OR'd together:
 
 ## SDP Configuration
 
-> Confidence: Gold [deep_trace, 16.2 DB verified]
+> Evidence: deep_trace, 16.2 DB verified
 
 The HU advertises sensor support via `SensorChannelConfig` in the ChannelDescriptor during service discovery (field 2 of the sensor channel's descriptor).
 
@@ -401,7 +404,7 @@ The HU advertises sensor support via `SensorChannelConfig` in the ChannelDescrip
 |:---:|------|----------|-------------|
 | 1 | enum SensorType | optional | A sensor type this HU can provide |
 
-### FuelType Enum (Silver)
+### FuelType Enum
 
 | Value | Name | Value | Name |
 |:---:|------|:---:|------|
@@ -413,7 +416,7 @@ The HU advertises sensor support via `SensorChannelConfig` in the ChannelDescrip
 | 5 | BIODIESEL | 12 | OTHER |
 | 6 | E85 | | |
 
-### EVConnectorType Enum (Silver)
+### EVConnectorType Enum
 
 | Value | Name | Value | Name |
 |:---:|------|:---:|------|
@@ -431,7 +434,7 @@ Note the gap: values 12-13 are not defined. NACS (value 14) was likely added lat
 
 ## Implementation Guide
 
-> Confidence: Gold -- based on fully traced handler flow in ibi.java
+> Evidence: fully traced handler flow in ibi.java
 
 ### Sensor Subscription Flow
 
@@ -592,8 +595,8 @@ void handle_sensor_error(SensorError *msg) {
 - [DrivingStatusEnum.proto](../../oaa/sensor/DrivingStatusEnum.proto)
 - [FuelTypeEnum.proto](../../oaa/sensor/FuelTypeEnum.proto)
 - [EVConnectorTypeEnum.proto](../../oaa/sensor/EVConnectorTypeEnum.proto)
-- [HeadlightStatusEnum.proto](../../oaa/sensor/HeadlightStatusEnum.proto) (Silver -- placeholder values)
-- [IndicatorStatusEnum.proto](../../oaa/sensor/IndicatorStatusEnum.proto) (Silver -- placeholder values)
+- [HeadlightStatusEnum.proto](../../oaa/sensor/HeadlightStatusEnum.proto) (placeholder values)
+- [IndicatorStatusEnum.proto](../../oaa/sensor/IndicatorStatusEnum.proto) (placeholder values)
 
 ### Proto Files -- Sensor Data Sub-Messages
 - [GPSLocationData.proto](../../oaa/sensor/GPSLocationData.proto)

@@ -357,7 +357,11 @@
     "frame_index": 1,
     "message_id": 6,
     "message_name": "",
-    "message_type": "oaa.proto.messages.ServiceDiscoveryResponse"
+    "message_type": "oaa.proto.messages.ServiceDiscoveryResponse",
+    "unknown_fields": [
+      "16",
+      "channels.input_channel.touch_screen_configs.4"
+    ]
   },
   {
     "channel_id": 0,

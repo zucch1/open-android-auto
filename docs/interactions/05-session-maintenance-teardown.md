@@ -2,6 +2,9 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | PingRequest | Silver | apk_static + cross_version | [PingRequestMessage.audit.yaml](../../oaa/control/PingRequestMessage.audit.yaml) |
@@ -211,7 +214,7 @@ The closed enum defines values 1 through 8. A zero value cannot satisfy the requ
 
 ### ByeByeResponse (0x0010)
 
-> Confidence: Bronze
+> Confidence: Bronze -- see [ByeByeResponseMessage.audit.yaml](../../oaa/control/ByeByeResponseMessage.audit.yaml)
 
 ```protobuf
 // oaa/control/ByeByeResponseMessage.proto

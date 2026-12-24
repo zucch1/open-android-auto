@@ -6,6 +6,9 @@
 
 ## Proto Confidence Summary
 
+Tiers come from the `.audit.yaml` sidecars. A message without a sidecar is
+Unverified, even where the evidence column cites a trace.
+
 | Message | Tier | Evidence | Audit File |
 |---------|------|----------|------------|
 | AudioFocusRequest | Silver | apk_static + cross_version | [AudioFocusRequestMessage.audit.yaml](../../oaa/audio/AudioFocusRequestMessage.audit.yaml) |
@@ -15,7 +18,7 @@
 | ~~AudioStreamType (message)~~ | **Retracted** | Actually RadioTuneDirectionRequest (0x8022 on radio ch 15) | [AudioStreamTypeMessage.audit.yaml](../../oaa/audio/AudioStreamTypeMessage.audit.yaml) |
 | AudioFocusChannel | Bronze | apk_static | [AudioFocusChannelData.audit.yaml](../../oaa/audio/AudioFocusChannelData.audit.yaml) |
 | ~~AudioStreamType (enum)~~ | **Retracted** | Actually RadioTuneDirection enum on radio ch 15 | [AudioStreamTypeEnum.audit.yaml](../../oaa/audio/AudioStreamTypeEnum.audit.yaml) |
-| MicrophoneOpenResponse | **Gold** | apk_deep_trace (2026-03-06) — NEW | (mic channel, 0x8006) |
+| MicrophoneOpenResponse | **Bronze** | apk_deep_trace (2026-03-06) — NEW | (mic channel, 0x8006) |
 | AudioFocusState (enum) | Unverified | -- | -- |
 | AudioFocusType (enum) | Unverified | -- | -- |
 | AudioType (enum) | Unverified | -- | -- |
@@ -28,7 +31,7 @@
 
 ## Overview
 
-> Confidence: Unverified -- section references AudioType enum (Unverified) alongside Silver messages
+> Evidence: the AudioType enum has no audit sidecar.
 
 Android Auto uses three separate audio channels that share identical wire-level messages but serve different audio roles:
 
@@ -50,7 +53,7 @@ Audio focus is the arbitration mechanism that coordinates between these three ch
 
 ### Focus Messages (Control Channel, ch 0)
 
-> Confidence: Silver [apk_static, cross_version] -- AudioFocusRequest and AudioFocusResponse are Silver; AudioFocusType and AudioFocusState enums are Unverified but values well-established in aasdk and OEM firmware
+> Evidence: apk_static, cross_version for AudioFocusRequest and AudioFocusResponse. The AudioFocusType and AudioFocusState enums have no sidecar, but their values are well established in aasdk and OEM firmware.
 
 | Msg ID | Message | Direction | Purpose | Confidence |
 |--------|---------|-----------|---------|:---:|
@@ -70,13 +73,13 @@ Audio focus is the arbitration mechanism that coordinates between these three ch
 
 | Msg ID | Message | Direction | Purpose | Confidence |
 |--------|---------|-----------|---------|:---:|
-| 0x8006 | MicrophoneOpenResponse | HU -> Phone | Mic session opened (status + session_config) | **Gold** |
+| 0x8006 | MicrophoneOpenResponse | HU -> Phone | Mic session opened (status + session_config) | **Bronze** |
 
 Raw mic audio uses wire IDs 0x0000 (HU→Phone) and 0x0001 (Phone→HU) — raw PCM with 8-byte timestamp header, no protobuf.
 
 ### AV Setup Messages (Per-Channel, ch 4/5/6)
 
-> Confidence: Silver [apk_static, cross_version]
+> Evidence: apk_static, cross_version
 
 These shared AV messages are documented in detail in [04-channel-lifecycle.md](../interactions/04-channel-lifecycle.md). Summary for audio context:
 
@@ -85,12 +88,12 @@ These shared AV messages are documented in detail in [04-channel-lifecycle.md](.
 | 0x8000 | AVChannelSetupRequest | Phone -> HU | Select audio codec configuration | Silver |
 | 0x8003 | AVChannelSetupResponse | HU -> Phone | Accept/reject, set max_unacked | Silver |
 | 0x8001 | AVChannelStartIndication | Phone -> HU | Audio stream begins | Silver |
-| 0x8002 | AVChannelStopIndication | Phone -> HU | Audio stream stops | Silver |
+| 0x8002 | AVChannelStopIndication | Phone -> HU | Audio stream stops | Unverified |
 | 0x8004 | AVMediaAckIndication | HU -> Phone | Flow control acknowledgment | Silver |
 
 ### Config Messages (Service Discovery)
 
-> Confidence: Silver [apk_static, cross_version]
+> Evidence: apk_static, cross_version
 
 | Message | Purpose | Confidence |
 |---------|---------|:---:|
@@ -101,7 +104,7 @@ These shared AV messages are documented in detail in [04-channel-lifecycle.md](.
 
 ## Focus Negotiation -- State Machine
 
-> Confidence: Unverified -- section combines Silver messages (AudioFocusRequest/Response) with Unverified enums (AudioFocusType, AudioFocusState)
+> Evidence: audited messages (AudioFocusRequest/Response) combined with unaudited enums (AudioFocusType, AudioFocusState)
 
 Audio focus flows on the **control channel (ch 0)**, not on the audio channels. The phone requests focus; the HU is the sole arbiter that grants or denies it.
 
@@ -200,7 +203,7 @@ The HU is the sole focus arbiter. Recommended behavior:
 
 ## Implementation Guide
 
-> Confidence: Unverified -- guidance combines Silver proto structure with Unverified enum semantics
+> Evidence: audited proto structure combined with unaudited enum semantics
 
 ### Audio Focus Handler (C/C++)
 
@@ -257,7 +260,7 @@ The ducking response time should be under 200ms to avoid audible artifacts where
 
 ## Codec Negotiation
 
-> Confidence: Silver [apk_static, 16.2 deep trace] -- codec selection algorithm fully traced through APK
+> Evidence: apk_static, 16.2 deep trace -- codec selection algorithm fully traced through APK
 
 ### Supported Codecs — MediaCodecType Enum
 

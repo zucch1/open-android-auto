@@ -10,7 +10,7 @@ from typing import Any
 if __package__ in (None, ""):
     sys.path.append(str(Path(__file__).resolve().parents[3]))
 
-from analysis.tools.proto_stream_validator.decode import decode_payload
+from analysis.tools.proto_stream_validator.decode import decode_with_unknowns
 from analysis.tools.proto_stream_validator.descriptors import build_descriptor_bundle
 from analysis.tools.proto_stream_validator.diffing import DiffIssue, diff_normalized
 from analysis.tools.proto_stream_validator.filtering import is_phase1_non_media
@@ -76,11 +76,11 @@ def _decode_frame(
         raise ValueError(f"frame {frame_index}: {exc}") from exc
 
     try:
-        decoded = decode_payload(bundle, message_type, payload)
+        decoded, unknown = decode_with_unknowns(bundle, message_type, payload)
     except ValueError as exc:
         raise ValueError(f"frame {frame_index}: {exc}") from exc
 
-    return {
+    row = {
         "frame_index": frame_index,
         "direction": frame.direction,
         "channel_id": frame.channel_id,
@@ -89,6 +89,10 @@ def _decode_frame(
         "message_type": message_type,
         "decoded": decoded,
     }
+    # Locked in the baseline, so a newly seen unknown field fails validation.
+    if unknown:
+        row["unknown_fields"] = sorted(unknown)
+    return row
 
 
 def _classify_excluded_frame(frame: "Frame") -> str:
