@@ -20,8 +20,8 @@ Unverified, even where the evidence column cites a trace.
 | IntegratedOverlayStopNotification | Bronze | 17.3 receive/callback trace; no reproducible cross-version entry | [IntegratedOverlayStopNotification.audit.yaml](../../oaa/video/IntegratedOverlayStopNotification.audit.yaml) |
 | ~~VideoFocusNotification~~ | **Retracted** | Actually IntegratedOverlayStartNotification (0x800E) | -- |
 | ~~VideoFocusModeMessage~~ | **Retracted** | Actually UpdateHuUiConfigResponse (0x8012) | -- |
-| AudioUnderflowNotification | Bronze | 17.3-only endpoint trace | -- |
-| ActionTakenNotification | Bronze | 17.3-only endpoint/descriptor trace | -- |
+| AudioUnderflowNotification | Unverified | 17.3-only endpoint trace | -- |
+| ActionTakenNotification | Unverified | 17.3-only endpoint/descriptor trace | -- |
 | IntegratedOverlayParametersNotification | **Gold** | deep_trace, cross_version | [IntegratedOverlayParametersNotification.audit.yaml](../../oaa/video/IntegratedOverlayParametersNotification.audit.yaml) |
 | AVChannelMediaOptions | Bronze | 17.3 apk_deep_trace; runtime-unverified | [AVChannelMediaOptionsMessage.audit.yaml](../../oaa/av/AVChannelMediaOptionsMessage.audit.yaml) |
 | CriticalUiNotification | Bronze | 17.3 apk_deep_trace; runtime-unverified | [CriticalUiNotification.audit.yaml](../../oaa/video/CriticalUiNotification.audit.yaml) |
@@ -71,8 +71,8 @@ The video channel is an **AV channel** (handler `ied.java` extends `icv.java` AV
 | 0x8008 | VideoFocusIndication | HU -> Phone | Report current video focus state | **Gold** |
 | 0x8009 | UpdateUiConfigRequest (inbound to phone) | HU -> Phone | Runtime UI config update (margins, theme) | **Gold** |
 | 0x800A | UpdateUiConfigRequest (outbound from phone) | Phone -> HU | Runtime UI config update (margins, theme) | **Gold** |
-| 0x800B | AudioUnderflowNotification | HU -> Phone | Audio underflow callback; no payload parsed | Bronze |
-| 0x800C | ActionTakenNotification | Phone -> HU | ActionTaken wrapper with enum field 1; public action enum remains unpublished | Bronze |
+| 0x800B | AudioUnderflowNotification | HU -> Phone | Audio underflow callback; no payload parsed | Unverified |
+| 0x800C | ActionTakenNotification | Phone -> HU | ActionTaken wrapper with enum field 1; public action enum remains unpublished | Unverified |
 | 0x800D | IntegratedOverlayParametersNotification | Phone -> HU | Repeated content type, bounds, and corner-radius options | **Gold** |
 | 0x800E | IntegratedOverlayStartNotification | HU -> Phone | Overlay projection session started | **Gold** |
 | 0x800F | IntegratedOverlayStopNotification | HU -> Phone | OverlayStop notification; empty payload | Bronze |

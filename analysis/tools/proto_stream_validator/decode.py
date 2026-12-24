@@ -3,16 +3,18 @@ from __future__ import annotations
 from typing import Any
 
 try:
-    from google.protobuf import json_format
     from google.protobuf import message
 except ModuleNotFoundError as exc:  # pragma: no cover - exercised in dependency-limited envs
-    json_format = None  # type: ignore[assignment]
     message = None  # type: ignore[assignment]
     _PROTOBUF_IMPORT_ERROR = exc
 else:
     _PROTOBUF_IMPORT_ERROR = None
 
-from analysis.tools.protobuf_compat import message_class_for_descriptor, unknown_field_set
+from analysis.tools.protobuf_compat import (
+    message_class_for_descriptor,
+    message_to_dict,
+    unknown_field_set,
+)
 from analysis.tools.proto_stream_validator.descriptors import DescriptorBundle
 
 
@@ -33,7 +35,9 @@ def _unknown_label(msg: Any, unknown: Any) -> str:
     if field is None:
         return str(unknown.field_number)
     if field.enum_type is not None and unknown.wire_type == 0:
-        return f"{field.name}={unknown.data}"
+        # Runtimes disagree on the sign and width of the raw varint.
+        value = (unknown.data + 2**31) % 2**32 - 2**31
+        return f"{field.name}={value}"
     return f"{field.name}(wire type {unknown.wire_type})"
 
 
@@ -81,10 +85,7 @@ def decode_with_unknowns(
         missing = ", ".join(msg.FindInitializationErrors())
         raise ValueError(f"{message_type} missing required fields: {missing}")
 
-    decoded = json_format.MessageToDict(  # type: ignore[union-attr]
-        msg,
-        preserving_proto_field_name=True,
-    )
+    decoded = message_to_dict(msg)
     unknown = find_unknown_fields(msg)
     # Navigation 0x8008 carries a serialized message inside an optional
     # bytes field. Keep the wrapper and distinguish absent from present-empty.

@@ -16,8 +16,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = sorted((ROOT / "docs/channels").glob("*.md")) + sorted((ROOT / "docs/interactions").glob("*.md"))
 
-# Wire messages known only from a 17.3 trace. No schema or sidecar is published.
+# Wire messages known only from a 17.3 trace. Without a sidecar they are Unverified.
 NO_SCHEMA = {"AudioUnderflowNotification", "ActionTakenNotification"}
+# Entries a Tier or Confidence column may hold in place of a tier.
+NOT_A_TIER = {"confirmed-static", "deferred", "relocated"}
 
 _TIER = r"(?:platinum|gold|silver|bronze|unverified|retracted)"
 _TIER_CELL = re.compile(rf"\**({_TIER})\**", re.IGNORECASE)
@@ -61,6 +63,15 @@ def _linked_tiers(doc: Path, line: str) -> set[str] | str:
     return found
 
 
+def _linked_names(doc: Path, line: str) -> set[str]:
+    """Names declared by the schemas beside the linked sidecars."""
+    names: set[str] = set()
+    for link in _AUDIT_LINK.findall(line):
+        proto = Path(str((doc.parent / link).resolve()).replace(".audit.yaml", ".proto"))
+        names.update(_DECLARATION.findall(proto.read_text(encoding="utf-8")))
+    return names
+
+
 def _cells(line: str) -> list[str]:
     return [cell.strip() for cell in line.strip().strip("|").split("|")]
 
@@ -91,12 +102,21 @@ def problems(doc: Path) -> Iterator[tuple[int, str, str]]:
             if not in_table:
                 in_table = True
                 tier = next((i for i, c in enumerate(cells) if c in ("Tier", "Confidence")), None)
-                columns = (cells.index("Message"), tier) if tier is not None and "Message" in cells else None
+                columns = None
+                if tier is not None and "Message" in cells:
+                    columns = (cells.index("Message"), tier)
+                elif tier is not None:
+                    yield number, "tier column without a Message column", ""
                 continue
-            if columns is None or max(columns) >= len(cells):
+            if columns is None or set(line) <= set("|-: "):
+                continue
+            if max(columns) >= len(cells):
+                yield number, "row is missing its tier", ""
                 continue
             stated = _TIER_CELL.fullmatch(cells[columns[1]])
             if not stated:
+                if cells[columns[1]].strip("*").lower() not in NOT_A_TIER:
+                    yield number, f"{cells[columns[1]]!r} is not a tier", ""
                 continue
             label, tier = cells[columns[0]], stated[1].lower()
             linked = _linked_tiers(doc, line)
@@ -111,7 +131,11 @@ def problems(doc: Path) -> Iterator[tuple[int, str, str]]:
             if name is None or (name[0] not in TIERS and name[0] not in NO_SCHEMA and tier != "retracted"):
                 yield number, f"{label} is not a published message", "retracted, or listed in NO_SCHEMA"
                 continue
-            expected = linked or _published_tiers(name[0], label) or {tier}
+            if linked and tier != "retracted" and name[0] not in _linked_names(doc, line):
+                yield number, f"links a sidecar for a schema without {name[0]}", ""
+                continue
+            unlisted = "unverified" if name[0] in NO_SCHEMA else tier
+            expected = linked or _published_tiers(name[0], label) or {unlisted}
             if expected != {tier}:
                 yield number, f"{name[0]} is not {tier}", "/".join(sorted(expected))
             continue
@@ -132,3 +156,21 @@ def problems(doc: Path) -> Iterator[tuple[int, str, str]]:
 def test_documented_tiers_match_sidecars(doc):
     found = [f"{doc.relative_to(ROOT)}:{n}: {what} (expected: {want or 'see rule'})" for n, what, want in problems(doc)]
     assert not found, "\n".join(found)
+
+
+@pytest.mark.parametrize(("row", "problem"), [
+    ("| VideoFocusRequest | Gold | [a]({video}/VideoFocusRequestMessage.audit.yaml) |", None),
+    ("| VideoFocusRequest | Silver | [a]({video}/VideoFocusRequestMessage.audit.yaml) |", "is not silver"),
+    ("| VideoFocusRequest | Silver (trace) | -- |", "is not a tier"),
+    ("| VideoFocusMode | Gold | [a]({video}/VideoFocusRequestMessage.audit.yaml) |", "schema without VideoFocusMode"),
+    ("| VideoFocusRequest | Gold | [a]({video}/Missing.audit.yaml) |", "missing sidecar"),
+    ("| ActionTakenNotification | Bronze | -- |", "is not bronze"),
+    ("| NoSuchMessage | Silver | -- |", "not a published message"),
+    ("VideoFocusRequest is Gold.", "without linking"),
+])
+def test_checker_rejects_wrong_labels(tmp_path, row, problem):
+    doc = tmp_path / "doc.md"
+    table = "| Message | Tier | Audit File |\n|---|---|---|\n" if row.startswith("|") else ""
+    doc.write_text(table + row.format(video=ROOT / "oaa/video") + "\n")
+    found = [what for _, what, _ in problems(doc)]
+    assert (not found) if problem is None else (len(found) == 1 and problem in found[0]), found

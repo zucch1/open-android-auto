@@ -3671,6 +3671,9 @@ Complete. No schema, capture or baseline changed.
   sidecars, enforced by `analysis/tools/tests/test_doc_tiers.py`. Section notes
   keep their evidence and no longer repeat a tier. Media messages retracted in
   March are no longer described as verified.
+- Enum values missing from a schema no longer stop decoding on protobuf 4.21,
+  and closed-enum values read the same on every supported runtime. The stream,
+  schema and OEM tools share one conversion helper.
 
 ### Status and next steps
 
@@ -3686,8 +3689,8 @@ decode as plain numbers rather than appearing in `unknown_fields`.
 
 ### Verification
 
-- `python -m pytest -q -ra -n3 analysis/tools` -> 1,900 passed, 3 expected skips
-- Validator and shared tool suites on protobuf 4.21.12 -> 126 passed
+- `python -m pytest -q -ra -n3 analysis/tools` -> 1,911 passed, 3 expected skips
+- Validator, OEM parser and shared suites on protobuf 4.21.12 -> 181 passed
 - `make PYTHON=python proto-check annotation-check` -> 248 schemas, 0 changed
-- New tests against the previous code and docs -> 27 failed as intended
+- New tests against the previous code and docs -> 28 failed as intended
 - `git diff --check` -> exit 0

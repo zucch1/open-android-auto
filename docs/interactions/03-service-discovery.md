@@ -106,10 +106,10 @@ message ChannelDescriptor {
     required int32 channel_id = 1;
     optional SensorChannel sensor_channel = 2;
     optional AVChannel av_channel = 3;
-    optional InputChannel input_channel = 4;
+    optional InputChannelConfig input_channel = 4;
     optional AVInputChannel av_input_channel = 5;
     optional BluetoothChannel bluetooth_channel = 6;
-    optional RadioChannel radio_channel = 7;
+    optional RadioChannelConfig radio_channel = 7;
     optional NavigationChannel navigation_channel = 8;
     optional MediaInfoChannel media_info_channel = 9;
     optional PhoneStatusChannel phone_status_channel = 10;
@@ -283,10 +283,10 @@ message SensorChannel {
 
 ```protobuf
 message InputChannelConfig {
-    repeated int32 supported_keycodes = 1;
+    repeated int32 supported_keycodes = 1 [packed = true];
     repeated TouchScreenConfig touch_screen_configs = 2;
     repeated TouchPadConfig touchpad_configs = 3;
-    repeated HapticFeedbackType.Enum supported_haptic_types = 4;
+    repeated enums.HapticFeedbackType.Enum supported_haptic_types = 4;
     optional uint32 display_id = 5;
 }
 ```

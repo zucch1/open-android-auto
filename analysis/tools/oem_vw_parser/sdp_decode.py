@@ -3,9 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from google.protobuf import json_format
-
-from analysis.tools.protobuf_compat import message_class_for_descriptor
+from analysis.tools.protobuf_compat import message_class_for_descriptor, message_to_dict
 from analysis.tools.proto_stream_validator.descriptors import DescriptorBundle
 
 from .models import (
@@ -51,8 +49,7 @@ def decode_sdp_response(bundle: DescriptorBundle, path: Path) -> SdpSnapshot:
 
     Iterates the ChannelDescriptor entries and resolves each one's populated
     sub-message field name. The sub-message dict is rendered via
-    json_format.MessageToDict with `preserving_proto_field_name=True` so
-    snake_case field names survive the round-trip.
+    message_to_dict, so snake_case field names survive the round-trip.
     """
     cls = _message_class(bundle, "oaa.proto.messages.ServiceDiscoveryResponse")
     msg = cls()
@@ -69,16 +66,14 @@ def decode_sdp_response(bundle: DescriptorBundle, path: Path) -> SdpSnapshot:
             )
             continue
         sub = getattr(ch, kind)
-        cfg = json_format.MessageToDict(sub, preserving_proto_field_name=True)
+        cfg = message_to_dict(sub)
         services.append(
             DeclaredService(channel_id=ch.channel_id, channel_kind=kind, config=cfg)
         )
 
     head_unit_info_dict: dict = {}
     if msg.HasField("headunit_info"):
-        head_unit_info_dict = json_format.MessageToDict(
-            msg.headunit_info, preserving_proto_field_name=True
-        )
+        head_unit_info_dict = message_to_dict(msg.headunit_info)
 
     return SdpSnapshot(
         head_unit_name=msg.head_unit_name,

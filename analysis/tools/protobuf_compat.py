@@ -33,3 +33,31 @@ def unknown_field_set(msg: Any) -> Iterable[Any]:
     except ImportError:
         return msg.UnknownFields()
     return UnknownFieldSet(msg)
+
+
+def message_to_dict(msg: Any) -> dict[str, Any]:
+    """Convert a message with proto field names and enum names.
+
+    Enum values the schema does not list stay numeric. protobuf 4.21 raises on
+    them when a proto2 message uses a proto3 enum, so names are applied here.
+    """
+    from google.protobuf import json_format
+
+    decoded = json_format.MessageToDict(
+        msg, preserving_proto_field_name=True, use_integers_for_enums=True
+    )
+    return _name_enums(msg.DESCRIPTOR, decoded)
+
+
+def _name_enums(descriptor: Any, decoded: dict[str, Any]) -> dict[str, Any]:
+    def convert(field: Any, value: Any) -> Any:
+        if isinstance(value, list):
+            return [convert(field, item) for item in value]
+        if field.enum_type is not None:
+            known = field.enum_type.values_by_number.get(value)
+            return known.name if known else value
+        if field.message_type is not None:
+            return _name_enums(field.message_type, value)
+        return value
+
+    return {name: convert(descriptor.fields_by_name[name], value) for name, value in decoded.items()}

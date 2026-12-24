@@ -74,6 +74,7 @@ def test_energy_forecast_wrapper(bundle, service):
     ("oaa.proto.data.TouchScreenConfig", "0801100120007801", {"4", "15"}),
     # A declared proto2 enum field with a value the schema does not list.
     ("oaa.proto.messages.MediaPlaybackStatus", "0863", {"playback_state=99"}),
+    ("oaa.proto.messages.MediaPlaybackStatus", "08ffffffffffffffffff01", {"playback_state=-1"}),
     ("oaa.proto.data.InputChannelConfig", "12060801100120001206080110012800",
      {"touch_screen_configs.4", "touch_screen_configs.5"}),
     # The energy forecast travels as serialized bytes inside its wrapper.
@@ -82,3 +83,10 @@ def test_energy_forecast_wrapper(bundle, service):
 ])
 def test_unknown_fields_are_found_at_every_depth(bundle, name, payload, expected):
     assert decode_with_unknowns(bundle, name, bytes.fromhex(payload))[1] == expected
+
+
+def test_unlisted_proto3_enum_values_stay_numeric_beside_named_ones(bundle):
+    """protobuf 4.21 used to raise on this sensor type instead of decoding it."""
+    assert decode_payload(bundle, "oaa.proto.messages.SensorError", bytes.fromhex("08631002")) == {
+        "sensor_type": 99, "error_status": "SENSOR_ERROR_TRANSIENT",
+    }

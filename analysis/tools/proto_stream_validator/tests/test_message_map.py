@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
 
+from analysis.tools.proto_stream_validator.descriptors import build_descriptor_bundle
 from analysis.tools.proto_stream_validator.filtering import is_phase1_non_media
 from analysis.tools.proto_stream_validator.message_map import _MESSAGE_TYPE_BY_SERVICE, resolve_message_type
 from analysis.tools.proto_stream_validator.models import Frame
@@ -252,9 +252,11 @@ _UNMAPPED_IDS = {
     ("bluetooth/BluetoothChannelMessageIdsEnum", "bluetooth"),
     ("wifi/WifiChannelMessageIdsEnum", "wifi_projection"),
 ])
-def test_every_published_message_id_is_mapped_or_listed_as_unmapped(path, service):
+def test_every_published_message_id_is_mapped_or_listed_as_unmapped(path, service, tmp_path):
     """A new ID needs a mapping, or an entry above saying why it has none."""
-    text = (Path(__file__).resolve().parents[4] / f"oaa/{path}.proto").read_text()
-    published = {int(value, 16) for value in re.findall(r"^\s*\w+ = (0x[0-9a-fA-F]+);", text, re.M)}
+    pool = build_descriptor_bundle(Path(__file__).resolve().parents[4], tmp_path).pool
+    schema = pool.FindFileByName(f"oaa/{path}.proto")
+    enums = [enum for wrapper in schema.message_types_by_name.values() for enum in wrapper.enum_types]
+    published = {value.number for enum in enums for value in enum.values}
     unmapped = {mid for mid in published if (service, mid) not in _MESSAGE_TYPE_BY_SERVICE}
     assert published and unmapped == _UNMAPPED_IDS[service]
