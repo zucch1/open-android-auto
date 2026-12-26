@@ -464,7 +464,7 @@ A concise verification aid covering every required step from transport through a
 
 5. **Send AUTH_COMPLETE** -- Encrypted protobuf with status=0. All subsequent messages are encrypted. See [02 -- Authentication](02-version-ssl-auth.md#step-3-authentication--binding).
 
-6. **Send ServiceDiscoveryResponse** -- Advertise all supported channels (minimum: video, media audio, input, sensor). Parse and store PingConfiguration from phone's response. See [03 -- Service Discovery](03-service-discovery.md#step-1-servicediscoveryresponse-0x0006----hu--phone).
+6. **Send ServiceDiscoveryResponse** -- Advertise all supported channels (minimum: video, media audio, input, sensor). The HU may include ping settings in field 16 of its advertisement. See [03 -- Service Discovery](03-service-discovery.md#step-1-servicediscoveryresponse-0x0006----hu--phone).
 
 7. **Receive ServiceDiscoveryRequest** -- Phone sends device info and icons. See [03 -- Service Discovery](03-service-discovery.md#step-2-servicediscoveryrequest-0x0005----phone--hu).
 

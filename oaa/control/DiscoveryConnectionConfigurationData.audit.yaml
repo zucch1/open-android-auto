@@ -1,0 +1,15 @@
+proto: oaa/control/DiscoveryConnectionConfigurationData.proto
+message: DiscoveryConnectionConfiguration
+confidence: bronze
+last_updated: '2026-12-25'
+evidence:
+- type: dhu_observation
+  method: discovery_serializer_and_ping_service
+  source: Google DHU 2.1 macOS arm64, captures/general/sdp_response.bin, analysis/reports/discovery-wire-fields.md
+  date: '2026-12-25'
+  description: >-
+    Ping tags 1-4 contain 3000, 1000, 200 and 5.
+    DiscoveryConnectionConfiguration contains DiscoveryPingConfiguration at
+    tag 1 and DiscoveryWirelessTcpConfiguration at tag 2. DHU serializers
+    establish the unsigned fields and PingService establishes the four ping
+    meanings. The wireless TCP field meanings remain unknown.

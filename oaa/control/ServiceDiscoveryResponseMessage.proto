@@ -2,11 +2,12 @@
 // Copyright (C) 2024-2026 Open Android Auto contributors
 // Based on works by: f1x.studio (aasdk), opencardev (crankshaft), aa-proxy (aa-proxy-rs)
 //
-// Validated against APK v16.2 class wbo (proto2, 15 fields). 0E/0W.
+// Phone APK v16.2 class wbo has 15 fields. Field 16 comes from the HU.
 // 16.1 class: wby
 syntax="proto2";
 
 import "oaa/control/ChannelDescriptorData.proto";
+import "oaa/control/DiscoveryConnectionConfigurationData.proto";
 import "oaa/common/DriverPositionEnum.proto";
 import "oaa/control/HeadUnitInfoData.proto";
 
@@ -51,6 +52,7 @@ message ServiceDiscoveryResponse
     optional int32 session_configuration = 13;  // confidence: silver [apk_static, cross_version]
     optional string display_name = 14;  // confidence: silver [apk_static, cross_version]
     optional bool probe_for_support = 15;  // confidence: silver [apk_static, cross_version]
-    // Field 16 not in APK v16.1.
+    // DHU and VW discovery extension, absent from the 16.2 phone schema.
+    optional data.DiscoveryConnectionConfiguration connection_configuration = 16;  // confidence: bronze [dhu_observation]
     optional data.HeadUnitInfo headunit_info = 17;  // confidence: silver [apk_static, cross_version]
 }

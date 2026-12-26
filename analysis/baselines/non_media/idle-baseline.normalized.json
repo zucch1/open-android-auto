@@ -242,6 +242,7 @@
               {
                 "display_type": "AUXILIARY",
                 "height": 720,
+                "touch_flag_4": false,
                 "width": 1280
               }
             ],
@@ -333,6 +334,14 @@
           "channel_id": 14
         }
       ],
+      "connection_configuration": {
+        "ping_configuration": {
+          "high_latency_threshold_ms": 200,
+          "interval_ms": 1000,
+          "timeout_ms": 3000,
+          "tracked_ping_count": 5
+        }
+      },
       "display_name": "",
       "driver_position": "LEFT",
       "head_unit_name": "Google",
@@ -357,11 +366,7 @@
     "frame_index": 1,
     "message_id": 6,
     "message_name": "",
-    "message_type": "oaa.proto.messages.ServiceDiscoveryResponse",
-    "unknown_fields": [
-      "16",
-      "channels.input_channel.touch_screen_configs.4"
-    ]
+    "message_type": "oaa.proto.messages.ServiceDiscoveryResponse"
   },
   {
     "channel_id": 0,

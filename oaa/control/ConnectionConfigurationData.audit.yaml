@@ -75,4 +75,5 @@ evidence:
   description: >-
     RETRACTED. The root continues as aaiq -> abbn -> abxi and the detail as
     aajh -> abce -> abxz; both are referenced from GoogleAuthProviderImpl.
-    Current ServiceDiscoveryResponse has no field 16.
+    The phone schema examined here lacks field 16. The head unit definition
+    in DiscoveryConnectionConfigurationData.proto has a separate origin.

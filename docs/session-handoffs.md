@@ -3698,3 +3698,49 @@ decode as plain numbers rather than appearing in `unknown_fields`.
 - `make PYTHON=python proto-check annotation-check` -> 248 schemas, 0 changed
 - New tests against the previous code and docs -> 29 failed as intended
 - `git diff --check` -> exit 0
+
+## 2026-12-25 — Signed switch errors and discovery extensions
+
+### Changes and evidence
+
+- Restored the nine signed user switch errors from Google's DHU 2.1 enum
+  table. Existing names and the zero success value stay stable.
+- Decoded discovery field 16 with separate ping and wireless TCP messages.
+  The old GoogleAuth mapping stays retracted. Touchscreen field 4 now
+  preserves an explicit false separately from absence.
+- Added [reproduction details](../analysis/reports/discovery-wire-fields.md),
+  two audit files and a field-level override. Refreshed the coverage dashboard,
+  including the ten earlier retractions. Updated the session and input docs.
+- Replaced the nested unknown test fixture with synthetic unknown tags.
+  Each converted baseline changed only at discovery row index 1. Raw captures
+  and the cleanbuild baseline are unchanged.
+
+### Status and next steps
+
+Ready for review. A phone handling these fields and a real switch response
+have not been observed. Regenerate downstream bindings for the signed values.
+
+1. Trace a true touch flag or a consumer that explains its behavior.
+2. Resolve touchscreen field 3 against the DHU hardware-type enum.
+3. Trace the wireless TCP fields before assigning names and units.
+
+### Verification
+
+- The new wire tests against the old schemas produced 12 expected failures.
+- `make verify` passed with 249 schemas, 1,910 tests passed, 3 skipped for
+  missing APK snapshots and no annotation drift.
+- `protoc --proto_path=. --cpp_out=/tmp` on the five changed protos passed.
+  Generated C++ and Python for the full tree and ran `c++ -std=c++17 -fsyntax-only`
+  on all five changed bindings. Python reproduced the ten DHU enum entries
+  and reserialized all five raw discovery responses byte for byte.
+- `python -m pytest -q analysis/tools/{proto_stream_validator,proto_schema_validator,oem_vw_parser}/tests`
+  on protobuf 4.21.12 passed 166 tests with three dependency warnings.
+- The stream validator README help and active-navigation commands passed.
+  Layer 2 on all five JSONL files reported zero parse failures and zero
+  unknowns among mapped frames.
+- `python -m analysis.tools.proto_schema_validator.run --layers 1 --version 16.2`
+  with the tracked 16.2 index reported the same 14 existing errors and
+  14 warnings (previously 13). Only the extra HU field 16 warning is new.
+- `python -m analysis.tools.coverage_dashboard.run --quiet` produced 171
+  audit files counted across 249 schemas. New relative links resolve and
+  `git diff --cached --check` passed.

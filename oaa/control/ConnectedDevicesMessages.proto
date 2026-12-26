@@ -24,10 +24,6 @@
  *   - No proto classes, no send paths, no ConnectedDevice/UserSwitch code in APK
  *   - Feature designed into protocol but not implemented in 16.2 phone APK
  *
- * NOTE: UserSwitchStatus uses negative error codes in opencardev's proto2.
- * Our proto3 version offsets to non-negative (proto3 enum requirement).
- * Original values: OK=0, errors=-1 through -9.
- *
  * confidence: unverified
  */
 
@@ -35,21 +31,20 @@ syntax = "proto3";
 
 package oaa.proto.messages;
 
-// User switch result status codes
-// Original wire values are negative (-1 through -9) per opencardev/aasdk.
-// Proto3 enums must be non-negative, so these are offset from 0.
+// Google DHU 2.1 UserSwitchStatus_entries, see analysis/reports/discovery-wire-fields.md.
+// The first proto3 enum value must be zero. Errors retain their negative signs.
 // confidence: unverified
 enum UserSwitchStatus {
     USER_SWITCH_OK = 0;
-    USER_SWITCH_ERROR_NO_RFCOMM_CONNECTION = 1;
-    USER_SWITCH_ERROR_BT_CLOSED_BEFORE_START = 2;
-    USER_SWITCH_ERROR_BT_CLOSED_AFTER_START = 3;
-    USER_SWITCH_ERROR_INCOMPATIBLE_PROTOCOL_VERSION = 4;
-    USER_SWITCH_ERROR_PHONE_UNABLE_TO_CONNECT_WIFI = 5;
-    USER_SWITCH_ERROR_MULTIPLE_REQUEST = 6;
-    USER_SWITCH_ERROR_HU_INTERNAL = 7;
-    USER_SWITCH_ERROR_INVALID_REQUEST = 8;
-    USER_SWITCH_ERROR_REQUEST_TIMEOUT = 9;
+    USER_SWITCH_ERROR_NO_RFCOMM_CONNECTION = -1;
+    USER_SWITCH_ERROR_BT_CLOSED_BEFORE_START = -2;
+    USER_SWITCH_ERROR_BT_CLOSED_AFTER_START = -3;
+    USER_SWITCH_ERROR_INCOMPATIBLE_PROTOCOL_VERSION = -4;
+    USER_SWITCH_ERROR_PHONE_UNABLE_TO_CONNECT_WIFI = -5;
+    USER_SWITCH_ERROR_MULTIPLE_REQUEST = -6;
+    USER_SWITCH_ERROR_HU_INTERNAL = -7;
+    USER_SWITCH_ERROR_INVALID_REQUEST = -8;
+    USER_SWITCH_ERROR_REQUEST_TIMEOUT = -9;
 }
 
 // A connected phone/device entry.

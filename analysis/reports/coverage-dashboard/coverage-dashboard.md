@@ -2,25 +2,25 @@
 
 ## Summary
 
-169 sidecars covering 248 protos (68% coverage). 0 Platinum / single-OEM, 15 Gold, 118 Silver, 23 Bronze.
+171 sidecars covering 249 protos (69% coverage). 0 Platinum / single-OEM, 15 Gold, 109 Silver, 24 Bronze.
 
 ## Per-Channel Tier Counts
 
 | Channel | Bronze | Silver | Gold | Platinum (s-OEM) | Retracted | Superseded | Total |
 |---------|--------|--------|------|------------------|-----------|------------|-------|
-| audio | 2 | 5 | 0 | 0 | 0 | 0 | 7 |
+| audio | 1 | 3 | 0 | 0 | 3 | 0 | 7 |
 | av | 2 | 9 | 2 | 0 | 0 | 0 | 13 |
 | bluetooth | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
 | carcontrol | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
 | carintent | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | common | 1 | 4 | 0 | 0 | 0 | 0 | 5 |
-| control | 1 | 19 | 3 | 0 | 4 | 0 | 27 |
+| control | 2 | 17 | 3 | 0 | 6 | 0 | 28 |
 | generic | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| input | 4 | 12 | 1 | 0 | 0 | 0 | 17 |
+| input | 5 | 8 | 1 | 0 | 4 | 0 | 18 |
 | media | 1 | 5 | 1 | 0 | 4 | 0 | 11 |
 | mediabrowser | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | mic | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
-| navigation | 0 | 12 | 0 | 0 | 0 | 0 | 12 |
+| navigation | 0 | 11 | 0 | 0 | 1 | 0 | 12 |
 | notification | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
 | phone | 0 | 0 | 3 | 0 | 0 | 0 | 3 |
 | radio | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
@@ -28,20 +28,20 @@
 | verification | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | video | 3 | 3 | 5 | 0 | 2 | 0 | 13 |
 | wifi | 2 | 10 | 0 | 0 | 2 | 0 | 14 |
-| **Total** | **23** | **118** | **15** | **0** | **13** | **0** | **169** |
+| **Total** | **24** | **109** | **15** | **0** | **23** | **0** | **171** |
 
 ## Evidence Type Breakdown
 
 | Tier | apk_deep_trace | apk_static | cross_version | deep_trace | dhu_observation | Total |
 |------|----------------|------------|---------------|------------|-----------------|-------|
-| Bronze | 11 | 11 | 10 | 2 | 0 | 34 |
-| Silver | 16 | 175 | 207 | 12 | 1 | 411 |
-| Gold | 13 | 15 | 18 | 7 | 0 | 53 |
-| Retracted | 8 | 23 | 14 | 1 | 0 | 46 |
+| Bronze | 11 | 10 | 9 | 2 | 2 | 34 |
+| Silver | 17 | 166 | 189 | 12 | 1 | 385 |
+| Gold | 14 | 15 | 18 | 7 | 0 | 54 |
+| Retracted | 8 | 33 | 33 | 1 | 0 | 75 |
 
 ## Missing Sidecars
 
-79 proto files without audit sidecars:
+78 proto files without audit sidecars:
 
 ### audio (3 missing)
 
@@ -96,14 +96,13 @@
 - VendorExtensionChannel.proto
 - VersionResponseStatusEnum.proto
 
-### input (6 missing)
+### input (5 missing)
 
 - ButtonCodeEnum.proto
 - HapticFeedbackTypeEnum.proto
 - InputChannelMessageIdsEnum.proto
 - TouchActionEnum.proto
 - TouchPadConfigData.proto
-- TouchScreenConfigData.proto
 
 ### media (1 missing)
 
@@ -176,9 +175,9 @@ No orphan sidecars found.
 
 ## Dashboard Metadata
 
-- **Run date:** 2026-07-26T14:47:47Z
+- **Run date:** 2026-12-26T01:28:51Z
 - **Tool version:** 1.0.0
-- **Total protos:** 248
-- **Total sidecars:** 169
+- **Total protos:** 249
+- **Total sidecars:** 171
 - **Sidecar directory:** oaa/
-- **Git HEAD:** 7a924e1c2df86e24ad3db0415c5e0c91aa7edfad
+- **Git HEAD:** 34445fef551ebb37b43ca81aed8831a5852f7527

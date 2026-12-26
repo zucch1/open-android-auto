@@ -1,7 +1,7 @@
 proto: oaa/control/ServiceDiscoveryResponseMessage.proto
 message: ServiceDiscoveryResponse
 confidence: silver
-last_updated: '2026-07-25'
+last_updated: '2026-12-25'
 evidence:
 - type: apk_static
   method: bfs_trace
@@ -65,3 +65,15 @@ evidence:
     cluster-turn-card flag 16 comes from AdditionalVideoConfig.UIElement value
     5 instead. The gate uses the retained requested version, not the separately
     selected negotiated result.
+fields:
+  connection_configuration:
+    confidence: bronze
+    evidence:
+    - type: dhu_observation
+      method: discovery_serializer
+      source: Google DHU 2.1 macOS arm64, captures/general/sdp_response.bin, analysis/reports/discovery-wire-fields.md
+      date: '2026-12-25'
+      description: >-
+        Tag 16 carries the ping submessage.
+        The connection_configuration accessor and field 16 serializer share
+        offset 0x78. The phone APK comparisons above do not cover this field.

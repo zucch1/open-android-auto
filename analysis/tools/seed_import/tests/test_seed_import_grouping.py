@@ -26,6 +26,7 @@ COMPOSITE_PROTO_FILES = (
     Path("control/CapabilityData.proto"),
     Path("control/ConnectionConfigurationData.proto"),
     Path("control/ControlChannelConfigData.proto"),
+    Path("control/DiscoveryConnectionConfigurationData.proto"),
     Path("control/InputModelData.proto"),
     Path("control/PhoneCapabilitiesData.proto"),
     Path("control/ServiceDiscoveryResponseMessage.proto"),
