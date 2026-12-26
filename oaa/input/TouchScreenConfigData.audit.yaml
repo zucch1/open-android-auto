@@ -1,0 +1,19 @@
+proto: oaa/input/TouchScreenConfigData.proto
+message: TouchScreenConfig
+confidence: bronze
+last_updated: '2026-12-25'
+evidence:
+- type: dhu_observation
+  method: discovery_serializer_and_screen_registration
+  source: Google DHU 2.1 macOS arm64, captures/general/sdp_response.bin, analysis/reports/discovery-wire-fields.md
+  date: '2026-12-25'
+  description: >-
+    The touchscreen contains an explicit false at tag 4.
+    Screen::Register passes width and height and sets a boolean to false.
+    InputSource::addDiscoveryInfo copies that flag into TouchScreenConfig,
+    whose serializer writes tag 4. The behavior of true is unknown.
+fields:
+  display_type:
+    confidence: unverified
+    evidence: []
+    notes: DHU TouchScreenType differs from the existing display enum.

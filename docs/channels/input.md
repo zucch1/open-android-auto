@@ -241,13 +241,18 @@ message InputChannelConfig {
 
 ```protobuf
 message TouchScreenConfig {
-    required uint32 width     = 1;  // touch area width in pixels
-    required uint32 height    = 2;  // touch area height in pixels
-    optional DisplayType type = 3;  // MAIN=1, CLUSTER=2, AUXILIARY=3 (default=1)
+    required int32 width = 1;
+    required int32 height = 2;
+    optional DisplayType.Enum display_type = 3;
+    optional bool touch_flag_4 = 4;
 }
 ```
 
-Width and height must match the video resolution for that display.
+The DHU and VW responses explicitly set field 4 to false. The S25 cleanbuild
+response omits it. Keep the distinction when decoding. The [DHU trace](../../analysis/reports/discovery-wire-fields.md)
+establishes a boolean, but the effect of true remains unknown. DHU 2.1 also
+uses a different enum for field 3. Use `InputChannelConfig.display_id` to
+associate the touchscreen with a display.
 
 ### TouchPadConfig (vxk)
 

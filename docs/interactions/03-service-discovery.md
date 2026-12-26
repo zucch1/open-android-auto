@@ -54,9 +54,10 @@ Phone                                        Head Unit
 
 This is the most important message the HU sends. It defines the entire session's capabilities.
 
-> **Correction (2026-07):** The former `ConnectionConfiguration` field-16
-> claim was retracted. Current `ServiceDiscoveryResponse` has no field 16; the
-> mapped class family is GoogleAuth data, not Android Auto service discovery.
+Field 16 carries optional connection settings. The [DHU and VW evidence](../../analysis/reports/discovery-wire-fields.md)
+covers the head unit advertisement. The 16.2 phone schema omits this field.
+Use [DiscoveryConnectionConfiguration](../../oaa/control/DiscoveryConnectionConfigurationData.proto)
+for the ping and wireless TCP settings. The old GoogleAuth mapping remains retracted.
 
 ### Message Structure
 
@@ -76,6 +77,7 @@ message ServiceDiscoveryResponse {
     optional int32 session_configuration = 13;
     optional string display_name = 14;
     optional bool probe_for_support = 15;
+    optional DiscoveryConnectionConfiguration connection_configuration = 16;
     optional HeadUnitInfo headunit_info = 17;     // Extended info
 }
 ```

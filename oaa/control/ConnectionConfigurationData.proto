@@ -9,7 +9,8 @@
  * ConnectionConfiguration — connection setup parameters.
  *
  * APK class: aajk.java (AA v16.1) → aaiq.java (AA v16.2)
- * Embedded in ServiceDiscoveryResponse field 16.
+ * Formerly misidentified as ServiceDiscoveryResponse field 16.
+ * The wire definition is in DiscoveryConnectionConfigurationData.proto.
  * Fields 2-6 form a oneof (previously decoded as flat fields at 1/2/4/60).
  *
  * NOTE: TransportSecurityEntry/Detail sub-messages not fully resolved in 16.2.

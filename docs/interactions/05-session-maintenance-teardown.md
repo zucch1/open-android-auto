@@ -12,7 +12,6 @@ Unverified, even where the evidence column cites a trace.
 | ShutdownRequest | Silver | apk_static + cross_version | [ShutdownRequestMessage.audit.yaml](../../oaa/control/ShutdownRequestMessage.audit.yaml) |
 | ShutdownReason | Unverified | -- | -- |
 | ByeByeResponse | Bronze | apk_static | [ByeByeResponseMessage.audit.yaml](../../oaa/control/ByeByeResponseMessage.audit.yaml) |
-| PingConfiguration | Unverified | -- | -- |
 | DisconnectReason | Unverified | -- | -- |
 
 ## Overview
@@ -77,28 +76,24 @@ message PingResponse {
 
 ---
 
-### PingConfiguration
+### Advertised ping settings
 
-> Confidence: Unverified
+The head unit can include `connection_configuration.ping_configuration`
+in its [discovery response](03-service-discovery.md) at field path 16 → 1.
+The DHU and VW captures both contain these values.
 
-No capture-backed service-discovery field for ping timing is currently known.
-The former `ConnectionConfiguration`/field-16 path was retracted in 2026-07
-after its class lineage resolved to GoogleAuth data.
+| Tag | Setting | Observed value |
+|-----|---------|----------------|
+| 1 | `timeout_ms` | 3000 ms |
+| 2 | `interval_ms` | 1000 ms |
+| 3 | `high_latency_threshold_ms` | 200 ms |
+| 4 | `tracked_ping_count` | 5 pings |
 
-```protobuf
-// oaa/common/PingConfigurationData.proto
-// confidence: unverified
-message PingConfiguration {
-    int64 ping_interval_ns = 1;  // Interval between pings, in nanoseconds
-    int32 ping_timeout_ms = 2;   // Timeout for ping response, in milliseconds
-}
-```
-
-These fields remain an unverified historical hypothesis. Implementations should
-not expect them in `ServiceDiscoveryResponse`; use observed ping behavior or
-explicit local policy until a protocol source is verified.
-
-> **Note:** The field names suggest nanosecond precision for the interval and millisecond precision for the timeout. The disparity in units is present in the APK source.
+All four fields are optional unsigned 32-bit integers. The S25 cleanbuild
+capture omits the entire configuration. These values describe the observed
+advertisements. The [DHU trace](../../analysis/reports/discovery-wire-fields.md)
+does not establish which settings a phone honors. The older two-field
+`PingConfiguration` utility has different units and layout.
 
 ---
 
@@ -393,7 +388,7 @@ This is the final stage of the connection lifecycle. To establish a new session,
 - [ShutdownReasonEnum.proto](../../oaa/control/ShutdownReasonEnum.proto) -- Unverified
 - [ByeByeResponseMessage.proto](../../oaa/control/ByeByeResponseMessage.proto) + [audit](../../oaa/control/ByeByeResponseMessage.audit.yaml) -- Bronze
 - [DisconnectReasonEnum.proto](../../oaa/common/DisconnectReasonEnum.proto) -- Unverified (phone-internal)
-- [PingConfigurationData.proto](../../oaa/common/PingConfigurationData.proto) -- Unverified
+- [DiscoveryConnectionConfigurationData.proto](../../oaa/control/DiscoveryConnectionConfigurationData.proto) + [audit](../../oaa/control/DiscoveryConnectionConfigurationData.audit.yaml) -- Bronze
 - [ConnectionConfigurationData.proto](../../oaa/control/ConnectionConfigurationData.proto) -- Retracted (GoogleAuth lineage)
 - [ControlMessageIdsEnum.proto](../../oaa/control/ControlMessageIdsEnum.proto) -- Unverified
 - [04-channel-lifecycle](04-channel-lifecycle.md) -- prerequisite document

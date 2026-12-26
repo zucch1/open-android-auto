@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// ServiceDiscoveryResponse field 16. See analysis/reports/discovery-wire-fields.md.
+// Separate from the retracted GoogleAuth mapping and the two-field utility type.
+syntax = "proto2";
+
+package oaa.proto.data;
+
+// confidence: bronze [dhu_observation]
+message DiscoveryConnectionConfiguration {
+    optional DiscoveryPingConfiguration ping_configuration = 1;  // confidence: bronze [dhu_observation]
+    optional DiscoveryWirelessTcpConfiguration wireless_tcp_configuration = 2;  // confidence: bronze [dhu_observation]
+}
+
+// confidence: bronze [dhu_observation]
+message DiscoveryPingConfiguration {
+    optional uint32 timeout_ms = 1;  // confidence: bronze [dhu_observation]
+    optional uint32 interval_ms = 2;  // confidence: bronze [dhu_observation]
+    optional uint32 high_latency_threshold_ms = 3;  // confidence: bronze [dhu_observation]
+    optional uint32 tracked_ping_count = 4;  // confidence: bronze [dhu_observation]
+}
+
+// DHU 2.1 serializes five unsigned varints. VW supplies 3-5.
+// No units or socket options have been confirmed for these tags.
+// confidence: bronze [dhu_observation]
+message DiscoveryWirelessTcpConfiguration {
+    optional uint32 field_1 = 1;  // confidence: bronze [dhu_observation]
+    optional uint32 field_2 = 2;  // confidence: bronze [dhu_observation]
+    optional uint32 field_3 = 3;  // confidence: bronze [dhu_observation]
+    optional uint32 field_4 = 4;  // confidence: bronze [dhu_observation]
+    optional uint32 field_5 = 5;  // confidence: bronze [dhu_observation]
+}

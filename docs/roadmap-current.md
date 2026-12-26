@@ -27,6 +27,11 @@
 
 ## Now
 
+- [DHU 2.1 and capture analysis](../analysis/reports/discovery-wire-fields.md)
+  established signed user switch errors, an optional touch flag and discovery
+  connection settings. Keep the observed head unit extensions distinct from
+  the phone APK schema and the retracted GoogleAuth mapping.
+
 - Keep the five committed non-media capture files (four distinct recordings) in
   the default verification run.
   Review decoded field changes before updating baselines. Validate new dispatch
@@ -66,11 +71,9 @@
 - Investigate issue #10's Chevrolet cluster-view evidence by testing whether
   CLUSTER video and semantic navigation guidance are simultaneous feeds selected
   locally by the vehicle before acquiring a matching Google Maps APK.
-- Identify two fields the captures carry without a schema: `TouchScreenConfig`
-  field 4 (varint, 0) and `ServiceDiscoveryResponse` field 16 (nested values
-  3000, 1000, 200 and 5).
-- `UserSwitchStatus` lists positive error codes, while its source gives -1 to -9
-  on the wire. Correct the values from evidence.
+- Trace the true case of `TouchScreenConfig.touch_flag_4` and resolve field 3
+  against the DHU touchscreen type before changing the public enum. Identify
+  the individual wireless TCP settings under discovery field 16 → 2.
 - Do not reopen the reconciled Task 13 evidence boundaries without new direct
   message/field evidence.
 - Reconstruct any real protocol-facing capability or connection schemas only from trusted service/channel parents or wire evidence; do not reuse the retracted bundled-library names.
@@ -95,4 +98,4 @@
 - Prioritize protocol definitions, protocol docs, and analysis tooling only.
 - Defer cross-repo product planning to the primary application repository.
 
-Last Updated: 2026-12-20
+Last Updated: 2026-12-25

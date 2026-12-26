@@ -16,10 +16,12 @@ import "oaa/video/DisplayTypeEnum.proto";
 
 package oaa.proto.data;
 
-// confidence: unverified
+// confidence: bronze [dhu_observation]
 message TouchScreenConfig
 {
-    required int32 width = 1; // touch area width in pixels  // confidence: unverified
-    required int32 height = 2; // touch area height in pixels  // confidence: unverified
-    optional enums.DisplayType.Enum display_type = 3; // MAIN=1, CLUSTER=2, AUXILIARY=3  // confidence: unverified
+    required int32 width = 1; // touch area width in pixels  // confidence: bronze [dhu_observation]
+    required int32 height = 2; // touch area height in pixels  // confidence: bronze [dhu_observation]
+    optional enums.DisplayType.Enum display_type = 3; // DHU field 3 uses a different enum.  // confidence: unverified
+    // Explicit false in DHU and VW discovery. Behavior when true is unknown.
+    optional bool touch_flag_4 = 4;  // confidence: bronze [dhu_observation]
 }

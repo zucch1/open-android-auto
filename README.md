@@ -2,7 +2,7 @@
 
 The most complete open-source Android Auto protocol reference available. Protocol buffer definitions, protocol documentation, wireless Bluetooth setup guides, decompiled headunit firmware analysis, and APK analysis tools.
 
-**248 `.proto` files** organized into 20 categories covering the full AA protocol surface: session control, audio/video streaming, input, sensors, navigation, Bluetooth, WiFi projection, car control, radio, and more.
+**249 `.proto` files** organized into 20 categories covering the full AA protocol surface: session control, audio/video streaming, input, sensors, navigation, Bluetooth, WiFi projection, car control, radio, and more.
 
 > **Architecture overview:** These definitions describe services carried by the
 > Android Auto multiplexed protocol. For framing, SDP binding, and capability
@@ -20,6 +20,8 @@ the full `main` branch so they remain usable from that minimal snapshot.
 
 ## Changes since v1.3.1
 
+- Restored the nine negative `UserSwitchStatus` error values. Regenerate bindings and update code or stored mappings that assume positive errors.
+- Added optional connection settings to `ServiceDiscoveryResponse` and an optional boolean to `TouchScreenConfig`.
 - Added the audited Android Auto 17.3 protocol surface, including blended/multi-display UI configuration, modern media and service markers, car-intent support, critical-UI and integrated-overlay payloads, and newer navigation and vehicle-energy structures.
 - Added GAL-gated behavior documented for downstream rollout: GAL 4.3 display/video additions; GAL 5.0 extended AV/audio start data; GAL 5.1 standalone audio `MediaOptions` and `VehicleEnergyForecast`; and GAL 6.0 video media options and optional modern codec paths.
 - Renamed `AVChannel.channel_id` to `display_id` at the existing `uint32` field 6 and changed AV stream fields to the correct `MediaCodecType` enum. These preserve their wire tags and wire types but require regeneration and generated-source updates.
@@ -51,7 +53,7 @@ All proto files live under `oaa/`:
 | `carcontrol` | 3 | Car control: HVAC, door locks, mirrors, vehicle properties |
 | `carintent` | 1 | Car intent service payloads |
 | `common` | 16 | Shared enums and base types: status codes, channel types, session info, error codes |
-| `control` | 35 | Session lifecycle: service discovery, channel open/close, ping, auth, shutdown |
+| `control` | 36 | Session lifecycle: service discovery, channel open/close, ping, auth, shutdown |
 | `generic` | 1 | Generic channel message wrapper (channel open acknowledgement) |
 | `input` | 23 | Input channel: touch events, buttons, absolute/relative input, haptics |
 | `media` | 12 | Media status: playback status, metadata, browsing, car local media |

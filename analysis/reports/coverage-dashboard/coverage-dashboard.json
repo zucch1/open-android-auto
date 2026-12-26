@@ -2,37 +2,38 @@
   "evidence_type_breakdown": {
     "bronze": {
       "apk_deep_trace": 11,
-      "apk_static": 11,
-      "cross_version": 10,
-      "deep_trace": 2
+      "apk_static": 10,
+      "cross_version": 9,
+      "deep_trace": 2,
+      "dhu_observation": 2
     },
     "gold": {
-      "apk_deep_trace": 13,
+      "apk_deep_trace": 14,
       "apk_static": 15,
       "cross_version": 18,
       "deep_trace": 7
     },
     "retracted": {
       "apk_deep_trace": 8,
-      "apk_static": 23,
-      "cross_version": 14,
+      "apk_static": 33,
+      "cross_version": 33,
       "deep_trace": 1
     },
     "silver": {
-      "apk_deep_trace": 16,
-      "apk_static": 175,
-      "cross_version": 207,
+      "apk_deep_trace": 17,
+      "apk_static": 166,
+      "cross_version": 189,
       "deep_trace": 12,
       "dhu_observation": 1
     }
   },
   "metadata": {
-    "git_head": "7a924e1c2df86e24ad3db0415c5e0c91aa7edfad",
-    "run_date": "2026-07-26T14:47:47Z",
+    "git_head": "34445fef551ebb37b43ca81aed8831a5852f7527",
+    "run_date": "2026-12-26T01:28:51Z",
     "sidecar_directory": "oaa/",
     "tool_version": "1.0.0",
-    "total_protos": 248,
-    "total_sidecars": 169
+    "total_protos": 249,
+    "total_sidecars": 171
   },
   "missing_sidecars": {
     "audio": [
@@ -87,8 +88,7 @@
       "HapticFeedbackTypeEnum.proto",
       "InputChannelMessageIdsEnum.proto",
       "TouchActionEnum.proto",
-      "TouchPadConfigData.proto",
-      "TouchScreenConfigData.proto"
+      "TouchPadConfigData.proto"
     ],
     "media": [
       "MediaChannelData.proto"
@@ -150,11 +150,11 @@
   "orphan_sidecars": {},
   "per_channel_tier_counts": {
     "audio": {
-      "bronze": 2,
+      "bronze": 1,
       "gold": 0,
       "platinum": 0,
-      "retracted": 0,
-      "silver": 5,
+      "retracted": 3,
+      "silver": 3,
       "superseded": 0,
       "total": 7
     },
@@ -204,13 +204,13 @@
       "total": 5
     },
     "control": {
-      "bronze": 1,
+      "bronze": 2,
       "gold": 3,
       "platinum": 0,
-      "retracted": 4,
-      "silver": 19,
+      "retracted": 6,
+      "silver": 17,
       "superseded": 0,
-      "total": 27
+      "total": 28
     },
     "generic": {
       "bronze": 1,
@@ -222,13 +222,13 @@
       "total": 1
     },
     "input": {
-      "bronze": 4,
+      "bronze": 5,
       "gold": 1,
       "platinum": 0,
-      "retracted": 0,
-      "silver": 12,
+      "retracted": 4,
+      "silver": 8,
       "superseded": 0,
-      "total": 17
+      "total": 18
     },
     "media": {
       "bronze": 1,
@@ -261,8 +261,8 @@
       "bronze": 0,
       "gold": 0,
       "platinum": 0,
-      "retracted": 0,
-      "silver": 12,
+      "retracted": 1,
+      "silver": 11,
       "superseded": 0,
       "total": 12
     },
@@ -331,17 +331,17 @@
     }
   },
   "summary": {
-    "coverage_pct": 68,
+    "coverage_pct": 69,
     "pending_gold_count": 0,
     "tiers": {
-      "bronze": 23,
+      "bronze": 24,
       "gold": 15,
       "platinum": 0,
-      "retracted": 13,
-      "silver": 118,
+      "retracted": 23,
+      "silver": 109,
       "superseded": 0
     },
-    "total_protos": 248,
-    "total_sidecars": 169
+    "total_protos": 249,
+    "total_sidecars": 171
   }
 }

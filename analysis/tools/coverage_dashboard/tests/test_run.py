@@ -95,19 +95,19 @@ def test_live_snapshot() -> None:
     result = scan_audit_tree(repo_root)
 
     # Total counts
-    assert result.total_sidecars == 169, (
-        f"Expected 169 sidecars, got {result.total_sidecars}. "
+    assert result.total_sidecars == 171, (
+        f"Expected 171 sidecars, got {result.total_sidecars}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
-    assert result.total_protos == 248, (
-        f"Expected 248 protos, got {result.total_protos}. "
+    assert result.total_protos == 249, (
+        f"Expected 249 protos, got {result.total_protos}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
 
     # Missing and orphan counts
     total_missing = sum(len(v) for v in result.missing_sidecars.values())
-    assert total_missing == 79, (
-        f"Expected 79 missing sidecars, got {total_missing}. "
+    assert total_missing == 78, (
+        f"Expected 78 missing sidecars, got {total_missing}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
     total_orphan = sum(len(v) for v in result.orphan_sidecars.values())
@@ -136,8 +136,8 @@ def test_live_snapshot() -> None:
         f"Expected 109 silver, got {total_silver}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
-    assert total_bronze == 22, (
-        f"Expected 22 bronze, got {total_bronze}. "
+    assert total_bronze == 24, (
+        f"Expected 24 bronze, got {total_bronze}. "
         "Census changed? Update snapshot values after verifying the change is intentional."
     )
     assert total_retracted == 23, (
